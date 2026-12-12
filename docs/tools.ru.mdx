@@ -50,7 +50,7 @@ description: Все 16 инструментов tgcloud-mcp
 | Инструмент | Команда CLI | Описание |
 |---|---|---|
 | `run_handler` | `tgcloud run` | Прогон handler или endpoint без деплоя. `args` и `ctx` — JSON5. `args` — первый аргумент (payload: `Message` для handler, вход для endpoint); `ctx` — второй (`ctx.update` — сырое Update для handler, включая `update_id`; `initData` для endpoint) |
-| `migrate` | `tgcloud migrate` | `dry_run: true` (по умолчанию) — предпросмотр. Применение: `dry_run: false` и `confirm: true`. `apply: "safe"` — это `--safe`; `apply: "yes"` (по умолчанию при применении) — `--yes`. `local: true` — `--local` |
+| `migrate` | `tgcloud migrate` | Dry-run возвращает `preview_id`. Применение: `dry_run: false`, этот ID и `confirm: true`; повторный план должен совпасть. По умолчанию `safe`. `apply: "yes"` требует ещё `allow_drops: true`. `local: true` — `--local` |
 
 ## Вебхук {#webhook}
 
@@ -66,5 +66,5 @@ description: Все 16 инструментов tgcloud-mcp
 - **Бот молчит**: `webhook_status` → `status` / `diff` → `push` → `webhook_sync`
 - **Логи деплоя**: команды для их скачивания нет; смотрите последнюю ошибку доставки в `webhook_status`, затем воспроизводите через `run_handler` (его `console.*` — локальный вывод, а не развёрнутого бота)
 - **Конфликт ревизий на push**: `fetch` → `diff` → `push` (или `force` с `confirm`)
-- **Схема**: правка `schema.js` → `push` → `migrate` (dry-run) → `migrate` с `confirm`. Если удалений нет, `apply: "safe"`
+- **Схема**: правка `schema.js` → `push` → `migrate` (dry-run) → просмотр → `migrate` с `preview_id` и `confirm`. По умолчанию `safe`; warning-дропы требуют `apply: "yes"` и `allow_drops: true`
 - **Фронтенд Mini App**: `deploy`, не голый `push`

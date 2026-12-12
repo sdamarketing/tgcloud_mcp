@@ -32,15 +32,38 @@ for (const file of ['plugin.json', 'mcp.json']) {
   }
 }
 
+const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+const plugin = JSON.parse(readFileSync(path.join(root, 'agent-plugin', 'plugin.json'), 'utf8'));
+const mcp = JSON.parse(readFileSync(path.join(root, 'agent-plugin', 'mcp.json'), 'utf8'));
+if (plugin.version !== version) fail(`agent-plugin/plugin.json version ${plugin.version} != ${version}`);
+if (mcp.mcpServers?.tgcloud?.args?.[1] !== `tgcloud-mcp@${version}`) {
+  fail('agent-plugin/mcp.json должен закреплять версию tgcloud-mcp из package.json');
+}
+const pinnedDocs = [
+  'docs/SETUP.md', 'docs/SETUP.ru.md',
+  'docs/installation.en.mdx', 'docs/installation.ru.mdx', 'docs/installation.de.mdx',
+  'docs/installation.fr.mdx', 'docs/installation.zh.mdx', 'docs/installation.ar.mdx',
+];
+for (const file of pinnedDocs) {
+  const text = readFileSync(path.join(root, file), 'utf8');
+  if (text.includes('"tgcloud-mcp"')) fail(`${file}: есть незакреплённый пример npx`);
+  const versions = [...text.matchAll(/tgcloud-mcp@(\d+\.\d+\.\d+)/g)];
+  if (versions.length === 0) fail(`${file}: нет закреплённого примера npx`);
+  for (const match of versions) {
+    if (match[1] !== version) fail(`${file}: версия примера ${match[1]} != ${version}`);
+  }
+}
+
 const LANGS = ['en', 'ru', 'zh', 'ar', 'de', 'fr'];
 const docsDir = path.join(root, 'docs');
-const englishPages = readdirSync(docsDir).filter((f) => f.endsWith('.en.mdx'));
+const docsOnDisk = readdirSync(docsDir);
+const englishPages = docsOnDisk.filter((f) => f.endsWith('.en.mdx'));
 for (const page of englishPages) {
   const stem = page.slice(0, -'.en.mdx'.length);
   for (const lang of LANGS) {
     if (lang === 'en') continue;
     const sibling = `${stem}.${lang}.mdx`;
-    if (!readdirSync(docsDir).includes(sibling)) fail(`Нет перевода: docs/${sibling}`);
+    if (!docsOnDisk.includes(sibling)) fail(`Нет перевода: docs/${sibling}`);
   }
 }
 

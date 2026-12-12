@@ -1,31 +1,53 @@
 ---
 title: Sicherheit
-description: Schutzregeln, Tokens und Bestätigung
+description: Guardrails, Tokens und Bestätigungen
 ---
 
 # Sicherheit
 
-`tgcloud-mcp` ist ein inoffizieller Community-Server und nicht mit Telegram verbunden. Das offizielle Werkzeug der Plattform ist `@tgcloud/cli`. Dieser Server startet nur diese CLI und gibt ihre Ausgabe zurück. Hinweise zur Lieferkette stehen in [SECURITY.md](https://github.com/sdamarketing/tgcloud_mcp/blob/main/SECURITY.md).
+`tgcloud-mcp` ist ein inoffizieller Community-Server und nicht mit Telegram
+verbunden. Das offizielle Werkzeug ist `@tgcloud/cli`. Details zur Lieferkette
+stehen in [SECURITY.md](https://github.com/sdamarketing/tgcloud_mcp/blob/main/SECURITY.md).
 
-## Zerstörende Aufrufe brauchen `confirm: true`
+## Vertrauen und lokaler Code
 
-- `reset` — Arbeitsdateien der Module auf den Cloud-Snapshot zurücksetzen
+Verwenden Sie nur vertrauenswürdige Projekte. `deploy` führt das
+Projekt-`npm run build` aus, `create_project` den npm-Scaffolder. Standardmäßig
+wird das lokale `@tgcloud/cli` direkt gestartet; der Fallback ist
+`npx --no-install`, sodass kein CLI unbemerkt heruntergeladen wird.
+
+Kindprozesse erhalten eine eingeschränkte Umgebung. `TGCLOUD_TOKEN` und Namen
+aus `TGCLOUD_CLI_ENV_ALLOWLIST` gehen nur an die CLI, nicht an npm.
+`TGCLOUD_ALLOWED_ROOTS` begrenzt Projektpfade einschließlich Symlinks. Timeouts
+beenden die Prozessgruppe; Ausgabe und Parallelität sind begrenzt.
+
+## Destruktive Aufrufe brauchen `confirm: true`
+
+- `reset` — lokale Moduldateien auf den Cloud-Snapshot zurücksetzen
 - `push` mit `force: true` — Cloud-Zustand überschreiben
-- `upgrade` mit `dry_run: false` — ein Projekt von vor 0.2.0 nach `tgcloud/` verschieben
-- `migrate` mit `dry_run: false` — Migrationen anwenden, bei `apply: "yes"` einschließlich `.deprecated`-Löschungen
-- `webhook_sync` mit `drop_pending: true` — die wartende Update-Warteschlange verwerfen
+- `upgrade` mit `dry_run: false` — altes Layout nach `tgcloud/` verschieben
+- `migrate` mit `dry_run: false` — geprüfte Migration anwenden
+- `webhook_sync` mit `drop_pending: true` — wartende Updates verwerfen
 
-Ohne `confirm: true` lehnt das Werkzeug ab und verlangt, dass der Assistent dem Nutzer genau zeigt, was sich ändert, und ein ausdrückliches Ja holt.
+`confirm` kommt vom Agenten und beweist keine unabhängige Zustimmung. Aktivieren
+Sie Tool-Bestätigungen im MCP-Client gegen Prompt Injection. Normales `push`
+und `deploy` veröffentlichen ohne `confirm`, führen aber keine Migration aus.
 
-`deploy` baut und macht push ohne `--force`. Es fragt nicht nach `confirm` und migriert nicht.
+Der Migration-Dry-Run liefert `preview_id`. Das Anwenden wiederholt den Dry-Run
+und lehnt einen geänderten Plan ab. Standard ist `safe`. `apply: "yes"` löscht
+gegebenenfalls Daten und verlangt zusätzlich `allow_drops: true`.
 
 ## Tokens
 
-- Das CLI-access-Token (`app<id>:<secret>`) geht über stdin oder `TGCLOUD_TOKEN` an die CLI und wird in jeder Werkzeugausgabe **maskiert**, ebenso Bot-API-Tokens.
-- Lege Tokens nicht in Projektdateien ab. `.tgcloud/`, wo die CLI Zugangsdaten speichert, steht durch das Gerüst in `.gitignore`.
+- Bevorzugen Sie `TGCLOUD_TOKEN` als Client-/CI-Secret. MCP-Clients können die
+  Argumente von `login_bot` protokollieren.
+- CLI-Tokens (`app<id>:<secret>`), Bot-API-Tokens und übliche benannte Secrets
+  werden in Tool-Ergebnissen **maskiert**.
+- Speichern Sie keine Tokens in Projektdateien. `.tgcloud/` ist im Scaffold
+  gitignoriert.
 
-## Netz
+## Netzwerk
 
-Der Server braucht Zugang zu `cloud.telegram.org`. Wenn Telegram von der Maschine aus nicht erreichbar ist, lenke den CLI-Wrapper über einen Proxy (`TGCLOUD_CLI` → ein Skript mit `HTTPS_PROXY` und `NODE_USE_ENV_PROXY=1`).
-
-Der Server schickt Tokens nirgendwohin außer durch die CLI, und die spricht mit der Plattform. Er führt keinen Code aus, den du nicht als CLI-Befehl angefordert hast.
+Die CLI benötigt `cloud.telegram.org`; npm-Vorgänge können die npm-Registry
+benötigen. Ein Proxy ist über einen `TGCLOUD_CLI`-Wrapper mit `HTTPS_PROXY` und
+`NODE_USE_ENV_PROXY=1` möglich. Der Server öffnet keinen Remote-Listener.

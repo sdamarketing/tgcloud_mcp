@@ -31,8 +31,9 @@ Docs pour les humains : anglais, russe, chinois, arabe, allemand, français.
 
 ## Sécurité
 
-- Les appels destructifs (`reset`, `push --force`, application de `upgrade` et des migrations, `webhook sync --drop-pending`) refusent de tourner sans `confirm: true`.
-- Le jeton va à la CLI sur stdin et est masqué dans chaque résultat.
+- Les appels destructifs exigent `confirm: true`. Les migrations exigent un `preview_id` inchangé et les suppressions aussi `allow_drops: true`.
+- Build scripts réservés aux projets de confiance. npm ne reçoit pas `TGCLOUD_TOKEN` ; chemins, sortie et processus sont limités.
+- Préférez `TGCLOUD_TOKEN` comme secret du client. Les jetons sont masqués, mais le client peut journaliser les arguments de `login_bot`.
 
 ## Installation
 
@@ -63,6 +64,11 @@ Détails : [docs/installation.fr.mdx](docs/installation.fr.mdx).
 | `TGCLOUD_CLI` | `npx` | Comment lancer la CLI |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | Arguments avant la sous-commande |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | Délai d'une commande |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | Limite de sortie par flux |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | Maximum de processus enfants |
+| `TGCLOUD_ALLOWED_ROOTS` | — | Racines de projets autorisées |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Variables supplémentaires pour le CLI seul |
+| `TGCLOUD_LOG_METRICS` | — | `1` active des métriques sûres |
 
 Après une modification du front, l'assistant appelle `deploy`. Un simple `push` ne lance pas le bundler.
 

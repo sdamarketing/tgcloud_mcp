@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Мастер настройки tgcloud-mcp: MCP-клиент и установка Agent Plugin.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync, renameSync, statSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
 import os from 'node:os';
@@ -18,7 +18,37 @@ const CLIENTS = [
 ];
 
 function readJson(file) {
-  try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return {}; }
+  try {
+    const value = JSON.parse(readFileSync(file, 'utf8'));
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error('expected a JSON object');
+    }
+    return value;
+  } catch (cause) {
+    if (cause?.code === 'ENOENT') return {};
+    throw new Error(`Cannot parse ${file}: ${cause instanceof Error ? cause.message : String(cause)}`);
+  }
+}
+
+function objectField(parent, key) {
+  if (parent[key] === undefined) parent[key] = {};
+  if (parent[key] === null || typeof parent[key] !== 'object' || Array.isArray(parent[key])) {
+    throw new Error(`Expected ${key} to be an object`);
+  }
+  return parent[key];
+}
+
+function writeJsonAtomic(file, value) {
+  mkdirSync(path.dirname(file), { recursive: true });
+  const mode = existsSync(file) ? statSync(file).mode & 0o777 : 0o600;
+  if (existsSync(file)) copyFileSync(file, file + '.bak');
+  const temporary = `${file}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temporary, JSON.stringify(value, null, 2) + '\n', { mode });
+    renameSync(temporary, file);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
 }
 
 function serverConfig(style) {
@@ -37,22 +67,17 @@ function applyClient(client) {
   const cfg = readJson(client.file);
   const before = JSON.stringify(cfg);
   if (client.style === 'opencode') {
-    cfg.mcp ??= {};
-    cfg.mcp.tgcloud = serverConfig('opencode');
+    objectField(cfg, 'mcp').tgcloud = serverConfig('opencode');
   } else if (client.style === 'vscode') {
-    cfg.servers ??= {};
-    cfg.servers.tgcloud = serverConfig('vscode');
+    objectField(cfg, 'servers').tgcloud = serverConfig('vscode');
   } else {
-    cfg.mcpServers ??= {};
-    cfg.mcpServers.tgcloud = serverConfig('mcpServers');
+    objectField(cfg, 'mcpServers').tgcloud = serverConfig('mcpServers');
   }
   if (JSON.stringify(cfg) === before) {
     console.log(`  ✔ ${t('already', { name: client.name })}`);
     return;
   }
-  mkdirSync(path.dirname(client.file), { recursive: true });
-  if (existsSync(client.file)) copyFileSync(client.file, client.file + '.bak');
-  writeFileSync(client.file, JSON.stringify(cfg, null, 2) + '\n');
+  writeJsonAtomic(client.file, cfg);
   console.log(`  ✔ ${t('wrote', { name: client.name, file: client.file })}`);
 }
 
@@ -96,21 +121,19 @@ function wireVSCode(dest) {
   const settingsPath = vscodeSettingsPath();
   let cfg;
   try {
-    cfg = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {};
+    cfg = readJson(settingsPath);
   } catch {
     console.log(`  ! ${t('vscode_jsonc')}`);
     console.log(`    "chat.pluginLocations": { ${JSON.stringify(dest)}: true }`);
     return;
   }
-  cfg['chat.pluginLocations'] ??= {};
+  objectField(cfg, 'chat.pluginLocations');
   if (cfg['chat.pluginLocations'][dest] === true) {
     console.log(`  ✔ ${t('vscode_already')}`);
     return;
   }
   cfg['chat.pluginLocations'][dest] = true;
-  mkdirSync(path.dirname(settingsPath), { recursive: true });
-  if (existsSync(settingsPath)) copyFileSync(settingsPath, settingsPath + '.bak');
-  writeFileSync(settingsPath, JSON.stringify(cfg, null, 2) + '\n');
+  writeJsonAtomic(settingsPath, cfg);
   console.log(`  ✔ ${t('vscode_set', { dest })}`);
   console.log(`    ${t('vscode_hint')}`);
 }
@@ -142,7 +165,9 @@ const MESSAGES = {
 Useful:
   tgcloud login, noninteractive:  printf 'app...\\n' | TGCLOUD_ASSUME_TTY=1 npx tgcloud login
   CLI access token:               @BotFather → your bot → Serverless → CLI Access
-  Server variables:               TGCLOUD_CLI, TGCLOUD_CLI_ARGS, TGCLOUD_TIMEOUT_MS, TGCLOUD_TOKEN
+  CLI/token:                      TGCLOUD_CLI, TGCLOUD_CLI_ARGS, TGCLOUD_TOKEN, TGCLOUD_CLI_ENV_ALLOWLIST
+  Limits/roots:                   TGCLOUD_TIMEOUT_MS, TGCLOUD_MAX_OUTPUT_BYTES, TGCLOUD_MAX_CONCURRENCY, TGCLOUD_ALLOWED_ROOTS
+  Metrics:                        TGCLOUD_LOG_METRICS=1
   Details:                        docs/SETUP.md`,
   },
   ru: {
@@ -171,7 +196,9 @@ Useful:
 Полезное:
   tgcloud login неинтерактивно:  printf 'app...\\n' | TGCLOUD_ASSUME_TTY=1 npx tgcloud login
   CLI access token:              @BotFather → ваш бот → Serverless → CLI Access
-  Переменные сервера:            TGCLOUD_CLI, TGCLOUD_CLI_ARGS, TGCLOUD_TIMEOUT_MS, TGCLOUD_TOKEN
+  CLI/токен:                     TGCLOUD_CLI, TGCLOUD_CLI_ARGS, TGCLOUD_TOKEN, TGCLOUD_CLI_ENV_ALLOWLIST
+  Лимиты/корни:                  TGCLOUD_TIMEOUT_MS, TGCLOUD_MAX_OUTPUT_BYTES, TGCLOUD_MAX_CONCURRENCY, TGCLOUD_ALLOWED_ROOTS
+  Метрики:                       TGCLOUD_LOG_METRICS=1
   Подробно:                      docs/SETUP.md`,
   },
   zh: {
@@ -200,7 +227,9 @@ Useful:
 参考：
   非交互 tgcloud login：  printf 'app...\\n' | TGCLOUD_ASSUME_TTY=1 npx tgcloud login
   CLI access token：       @BotFather → 你的机器人 → Serverless → CLI Access
-  服务器变量：             TGCLOUD_CLI、TGCLOUD_CLI_ARGS、TGCLOUD_TIMEOUT_MS、TGCLOUD_TOKEN
+  CLI/令牌：                 TGCLOUD_CLI、TGCLOUD_CLI_ARGS、TGCLOUD_TOKEN、TGCLOUD_CLI_ENV_ALLOWLIST
+  限制/根目录：             TGCLOUD_TIMEOUT_MS、TGCLOUD_MAX_OUTPUT_BYTES、TGCLOUD_MAX_CONCURRENCY、TGCLOUD_ALLOWED_ROOTS
+  指标：                    TGCLOUD_LOG_METRICS=1
   详情：                   docs/SETUP.md`,
   },
   ar: {
@@ -229,7 +258,9 @@ Useful:
 مفيد:
   tgcloud login دون تفاعل:  printf 'app...\\n' | TGCLOUD_ASSUME_TTY=1 npx tgcloud login
   CLI access token:          @BotFather → بوتك → Serverless → CLI Access
-  متغيرات الخادم:            TGCLOUD_CLI وTGCLOUD_CLI_ARGS وTGCLOUD_TIMEOUT_MS وTGCLOUD_TOKEN
+  CLI/الرمز:                 TGCLOUD_CLI وTGCLOUD_CLI_ARGS وTGCLOUD_TOKEN وTGCLOUD_CLI_ENV_ALLOWLIST
+  الحدود/الجذور:             TGCLOUD_TIMEOUT_MS وTGCLOUD_MAX_OUTPUT_BYTES وTGCLOUD_MAX_CONCURRENCY وTGCLOUD_ALLOWED_ROOTS
+  المقاييس:                  TGCLOUD_LOG_METRICS=1
   التفاصيل:                  docs/SETUP.md`,
   },
   de: {
@@ -258,7 +289,9 @@ Useful:
 Nützlich:
   tgcloud login ohne Dialog:  printf 'app...\\n' | TGCLOUD_ASSUME_TTY=1 npx tgcloud login
   CLI access token:            @BotFather → Ihr Bot → Serverless → CLI Access
-  Server-Variablen:            TGCLOUD_CLI, TGCLOUD_CLI_ARGS, TGCLOUD_TIMEOUT_MS, TGCLOUD_TOKEN
+  CLI/Token:                   TGCLOUD_CLI, TGCLOUD_CLI_ARGS, TGCLOUD_TOKEN, TGCLOUD_CLI_ENV_ALLOWLIST
+  Limits/Wurzeln:              TGCLOUD_TIMEOUT_MS, TGCLOUD_MAX_OUTPUT_BYTES, TGCLOUD_MAX_CONCURRENCY, TGCLOUD_ALLOWED_ROOTS
+  Metriken:                    TGCLOUD_LOG_METRICS=1
   Details:                     docs/SETUP.md`,
   },
   fr: {
@@ -287,7 +320,9 @@ Nützlich:
 Utile :
   tgcloud login sans dialogue :  printf 'app...\\n' | TGCLOUD_ASSUME_TTY=1 npx tgcloud login
   CLI access token :              @BotFather → votre bot → Serverless → CLI Access
-  Variables du serveur :          TGCLOUD_CLI, TGCLOUD_CLI_ARGS, TGCLOUD_TIMEOUT_MS, TGCLOUD_TOKEN
+  CLI/jeton :                   TGCLOUD_CLI, TGCLOUD_CLI_ARGS, TGCLOUD_TOKEN, TGCLOUD_CLI_ENV_ALLOWLIST
+  Limites/racines :             TGCLOUD_TIMEOUT_MS, TGCLOUD_MAX_OUTPUT_BYTES, TGCLOUD_MAX_CONCURRENCY, TGCLOUD_ALLOWED_ROOTS
+  Métriques :                   TGCLOUD_LOG_METRICS=1
   Détails :                       docs/SETUP.md`,
   },
 };

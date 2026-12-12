@@ -27,8 +27,9 @@
 
 ## 安全
 
-- 破坏性调用（`reset`、`push --force`、应用 `upgrade` 和迁移、`webhook sync --drop-pending`）没有 `confirm: true` 会拒绝。
-- 令牌经 stdin 交给 CLI，并在所有输出中掩码。
+- 破坏性调用需要 `confirm: true`。迁移还需要未变化的 `preview_id`，删除另需 `allow_drops: true`。
+- 只为可信项目运行构建脚本。npm 不会获得 `TGCLOUD_TOKEN`；路径、输出和进程均受限。
+- 优先把 `TGCLOUD_TOKEN` 配置为客户端密钥。结果会掩码令牌，但客户端可能记录 `login_bot` 参数。
 
 ## 安装
 
@@ -59,6 +60,11 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 | `TGCLOUD_CLI` | `npx` | 如何启动 CLI |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | 子命令前的参数 |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | 单条命令超时 |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | 每个输出流的限制 |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | 最大子进程数 |
+| `TGCLOUD_ALLOWED_ROOTS` | — | 允许的项目根目录 |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | 仅传给 CLI 的额外环境变量 |
+| `TGCLOUD_LOG_METRICS` | — | `1` 启用安全指标 |
 
 改完前端应调用 `deploy`。单独的 `push` 不会运行打包器。
 

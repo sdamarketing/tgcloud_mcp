@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+- Безопасность: закрыты option injection в `push.files` и traversal в `add_module`; ограничены входные данные и вывод процессов; Zod обновлён до 4.6.7
+- Процессы: ограниченное окружение без `TGCLOUD_TOKEN` у npm, лимит параллелизма, per-project locks, отмена и завершение группы процессов по таймауту, обработка `EPIPE`
+- Надёжность: ненулевой exit CLI становится MCP-ошибкой; `diff` больше не выдаёт сбой за `(no changes)`; повреждённый `package.json` останавливает deploy
+- Миграции: apply требует свежий `preview_id` и неизменный повторный dry-run; режим по умолчанию — `safe`; для `apply: "yes"` дополнительно нужен `allow_drops: true`
+- Производительность: прямой запуск локального `@tgcloud/cli`, fallback `npx --no-install`, кэш документов и бинарного пути CLI
+- Поставка: `npm ci --ignore-scripts`, безопасный self-update с откатом, атомарная запись MCP-конфигов, версии Agent Plugin и примеров синхронизированы с пакетом
+- CI: полный набор unit/adversarial/E2E-тестов, audit, CodeQL, ShellCheck, actionlint, dependency review; Actions закреплены по SHA, mcp-publisher — по SHA-256
+
 ## [0.3.3] — 2026-10-15
 
 - Установщик сначала спрашивает язык (en, ru, zh, ar, de, fr), затем баннер и остальные шаги на этом языке. Мастер `setup` берёт `TGCLOUD_MCP_LANG` или спрашивает сам

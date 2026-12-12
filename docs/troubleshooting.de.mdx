@@ -23,7 +23,7 @@ Cloud und Projekt sind auseinandergelaufen: `fetch` → `diff` → `push` (oder 
 
 ## `non-interactive session — specify --safe, --yes, or --dry-run`
 
-Nimm `migrate`. Vorgabe ist `--dry-run`. Anwenden braucht `dry_run: false` und `confirm: true`. `apply: "safe"` ist `--safe` (Warnungs-Löschungen bleiben aus). `apply: "yes"` ist `--yes` (Warnungs-Löschungen werden angewendet, manuelle Typänderungen nicht).
+Nimm `migrate`. Vorgabe ist `--dry-run`. Anwenden braucht `dry_run: false`, die erhaltene `preview_id` und `confirm: true`. Standard ist `safe`. `apply: "yes"` wendet Warnungs-Löschungen an und verlangt `allow_drops: true`; manuelle Typänderungen bleiben aus.
 
 ## Befehle lehnen ein Projekt mit `schema.js` im Wurzelverzeichnis ab
 

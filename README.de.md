@@ -31,8 +31,9 @@ Lesedoku: Englisch, Russisch, Chinesisch, Arabisch, Deutsch, Französisch.
 
 ## Sicherheit
 
-- Zerstörende Aufrufe (`reset`, `push --force`, Anwenden von `upgrade` und Migrationen, `webhook sync --drop-pending`) laufen nicht ohne `confirm: true`.
-- Das Token geht über stdin an die CLI und wird in jeder Ausgabe maskiert.
+- Zerstörende Aufrufe brauchen `confirm: true`. Migrationen brauchen eine unveränderte `preview_id`, Löschungen zusätzlich `allow_drops: true`.
+- Build-Skripte nur für vertrauenswürdige Projekte. npm erhält kein `TGCLOUD_TOKEN`; Pfade, Ausgabe und Prozesse sind begrenzt.
+- `TGCLOUD_TOKEN` bevorzugt als Client-Secret konfigurieren. Tokens werden maskiert, aber Clients können `login_bot`-Argumente protokollieren.
 
 ## Installation
 
@@ -63,6 +64,11 @@ Details: [docs/installation.de.mdx](docs/installation.de.mdx).
 | `TGCLOUD_CLI` | `npx` | Wie die CLI startet |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | Argumente vor dem Unterbefehl |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | Timeout eines Befehls |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | Ausgabelimit pro Stream |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | Maximale Kindprozesse |
+| `TGCLOUD_ALLOWED_ROOTS` | — | Erlaubte Projekt-Wurzeln |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Zusätzliche Env-Namen nur für CLI |
+| `TGCLOUD_LOG_METRICS` | — | `1` aktiviert sichere Metriken |
 
 Nach Frontend-Änderungen ruft der Assistent `deploy` auf. Ein bloßes `push` startet den Bundler nicht.
 

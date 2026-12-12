@@ -73,36 +73,43 @@ Manual fragment (npm):
 **opencode** (`~/.config/opencode/opencode.json`):
 
 ```json
-{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp"], "enabled": true } } }
+{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp@0.3.3"], "enabled": true } } }
 ```
 
 **Claude Code / Cursor** (`mcpServers`):
 
 ```json
-{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 **VS Code** (`mcp.json`):
 
 ```json
-{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 Restart the client. You should see 16 `tgcloud` tools and the `tgcloud://docs/*` resources.
 
 ## 4. Server environment
 
+Without a custom wrapper, the project-local `@tgcloud/cli` runs directly. The fallback is `npx --no-install`; install the CLI into the project first because no package is downloaded implicitly.
+
 | Variable | Default | Purpose |
 |---|---|---|
 | `TGCLOUD_CLI` | `npx` | CLI launcher (a proxy wrapper or a PATH override is fine) |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | Arguments before the subcommand |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | Timeout of one command. `deploy` allows at least 300000 ms for the build |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | Retained bytes per stdout/stderr stream |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | Maximum simultaneous child processes |
+| `TGCLOUD_ALLOWED_ROOTS` | — | OS-path-delimited allowed project roots |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Extra comma-separated env names passed only to CLI |
+| `TGCLOUD_LOG_METRICS` | — | `1` enables safe command metrics without args or env values |
 | `TGCLOUD_TOKEN` | — | CLI access token instead of `tgcloud login` |
 
 ## 5. A first dialogue
 
-> "Create a bot in ~/bots/echo" → the agent calls `create_project`, asks for the
-> CLI access token, `login_bot`, edits `handlers/message.js`, `push`, `webhook_sync`.
+> "Create a bot in ~/bots/echo" → the agent calls `create_project`, uses the
+> secret `TGCLOUD_TOKEN` (or `login_bot` when argument logging is acceptable), edits `handlers/message.js`, `push`, `webhook_sync`.
 
 Cookbook: `docs/cookbook-srl-bot.md` (Russian narrative, platform commands).
 
@@ -117,7 +124,7 @@ Cookbook: `docs/cookbook-srl-bot.md` (Russian narrative, platform commands).
 - **`This bot already has N deployed modules (revision R)`** — `fetch`, look at
   `diff`, then `push` (or a deliberate `push --force` with confirm).
 - **`non-interactive session — specify --safe, --yes, or --dry-run`** — use
-  `migrate`: dry-run by default, or `dry_run: false` with `confirm: true`
-  (`apply: "safe"` or `apply: "yes"`).
+  `migrate`: dry-run by default, then apply with its `preview_id`, `dry_run: false`
+  and `confirm: true`. Default is `safe`; `apply: "yes"` also needs `allow_drops: true`.
 - **Old layout (`schema.js` at the project root)** — `upgrade` dry-run, then
   apply with `confirm: true`.

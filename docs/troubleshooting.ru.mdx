@@ -27,9 +27,9 @@ CLI нужен TTY. Используйте `login_bot`: токен уходит 
 
 ## `non-interactive session — specify --safe, --yes, or --dry-run`
 
-Используйте `migrate`. По умолчанию `--dry-run`. Применение: `dry_run: false`
-и `confirm: true`. `apply: "safe"` — это `--safe` (warning-дропы пропускаются).
-`apply: "yes"` — это `--yes` (warning-дропы применяются, ручная смена типа пропускается).
+Используйте `migrate`. По умолчанию `--dry-run`. Применение: `dry_run: false`,
+полученный `preview_id` и `confirm: true`. По умолчанию `safe` (warning-дропы пропускаются).
+`apply: "yes"` применяет их и требует `allow_drops: true`; ручная смена типа пропускается.
 
 ## Команды отказываются, если `schema.js` лежит в корне
 

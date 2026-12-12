@@ -60,26 +60,33 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 **opencode** (`~/.config/opencode/opencode.json`):
 
 ```json
-{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp"], "enabled": true } } }
+{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp@0.3.3"], "enabled": true } } }
 ```
 
 **Claude Code / Cursor:**
 
 ```json
-{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 **VS Code** (`mcp.json`):
 
 ```json
-{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 ## متغيرات البيئة
+
+افتراضيًا يعمل `@tgcloud/cli` المحلي مباشرة، والبديل `npx --no-install`. ثبّت CLI في المشروع مسبقًا؛ لا يتم تنزيل حزمة ضمنيًا.
 
 | المتغير | الافتراضي | الغرض |
 |---|---|---|
 | `TGCLOUD_CLI` | `npx` | أمر تشغيل واجهة المنصة (يمكن أن يكون غلافًا لبروكسي) |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | وسائط تسبق الأمر الفرعي |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | مهلة أمر واحد. `deploy` يمنح `npm run build` ما لا يقل عن 300000 مللي ثانية |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | البايتات المحفوظة لكل stdout/stderr |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | أقصى عدد من العمليات الفرعية المتزامنة |
+| `TGCLOUD_ALLOWED_ROOTS` | — | جذور المشروعات المسموحة مفصولة بفاصل مسارات النظام |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | أسماء بيئة إضافية تمرر إلى CLI فقط |
+| `TGCLOUD_LOG_METRICS` | — | `1` يفعّل مقاييس آمنة بلا وسائط أو قيم بيئة |
 | `TGCLOUD_TOKEN` | — | CLI access token بدلًا من `tgcloud login` |

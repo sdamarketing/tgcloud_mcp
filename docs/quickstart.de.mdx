@@ -35,5 +35,5 @@ Assistent: run_handler { module: 'handlers/message', args: '{ chat: { id: 1 }, t
 
 Nach Änderungen am Frontend ruft der Assistent `deploy` auf (bauen, dann push).
 Ein bloßes `push` lädt den Build-Ordner so hoch, wie er auf der Platte liegt, und startet den Bundler nicht.
-Eine Schemaänderung ist `push`, dann `migrate` (Vorschau), dann `migrate` mit `confirm: true`.
-Wenn die Vorschau nichts löscht, nimm `apply: "safe"`.
+Eine Schemaänderung ist `push`, dann `migrate` (Vorschau), dann `migrate` mit dessen `preview_id` und `confirm: true`.
+Standard ist `safe`; Löschungen brauchen zusätzlich `allow_drops: true`.

@@ -4,6 +4,16 @@ import { dirname, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/server';
 
 const DOCS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'resources', 'docs');
+const contentCache = new Map<string, Promise<string>>();
+
+function loadDocument(file: string): Promise<string> {
+  let content = contentCache.get(file);
+  if (!content) {
+    content = readFile(join(DOCS_DIR, file), 'utf8');
+    contentCache.set(file, content);
+  }
+  return content;
+}
 
 const DOCS: Array<{ name: string; uri: string; title: string; file: string; description: string }> = [
   {
@@ -61,8 +71,13 @@ export function registerDocResources(server: McpServer) {
       doc.uri,
       { title: doc.title, description: doc.description, mimeType: 'text/markdown' },
       async (uri) => {
-        const text = await readFile(join(DOCS_DIR, doc.file), 'utf8');
-        return { contents: [{ uri: uri.href, text, mimeType: 'text/markdown' }] };
+        try {
+          const text = await loadDocument(doc.file);
+          return { contents: [{ uri: uri.href, text, mimeType: 'text/markdown' }] };
+        } catch (cause) {
+          contentCache.delete(doc.file);
+          throw cause;
+        }
       },
     );
   }

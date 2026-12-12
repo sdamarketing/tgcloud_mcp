@@ -49,7 +49,7 @@ description: أدوات tgcloud-mcp الست عشرة
 | الأداة | أمر CLI | الوصف |
 |---|---|---|
 | `run_handler` | `tgcloud run` | تشغيل handler أو endpoint من غير نشر. `args` و`ctx` بصيغة JSON5. `args` هو الوسيط الأول (الحمولة: `Message` للـ handler، والمدخل للـ endpoint)؛ و`ctx` هو الثاني (`ctx.update` هو الـ Update الخام للـ handler، ويشمل `update_id`؛ و`initData` للـ endpoint) |
-| `migrate` | `tgcloud migrate` | `dry_run: true` افتراضيًا للمعاينة. التطبيق يحتاج `dry_run: false` و`confirm: true`. `apply: "safe"` هو `--safe`، و`apply: "yes"` (الافتراضي عند التطبيق) هو `--yes`. `local: true` هو `--local` |
+| `migrate` | `tgcloud migrate` | تعيد المعاينة `preview_id`. يحتاج التطبيق `dry_run: false` وهذا المعرف و`confirm: true`، ويجب أن تتطابق الخطة المكررة. الافتراضي `safe`. يتطلب `apply: "yes"` أيضًا `allow_drops: true`. `local: true` يعني `--local` |
 
 ## Webhook {#webhook}
 
@@ -65,5 +65,5 @@ description: أدوات tgcloud-mcp الست عشرة
 - **البوت صامت**: `webhook_status` ← `status` / `diff` ← `push` ← `webhook_sync`
 - **سجلات النشر**: لا يوجد أمر لتنزيلها؛ اقرأ آخر خطأ تسليم في `webhook_status` ثم أعِد الإنتاج عبر `run_handler` (مخرجاته `console.*` محلية وليست للبوت المنشور)
 - **تعارض المراجعة عند push**: `fetch` ← `diff` ← `push` (أو `force` مع `confirm`)
-- **تغيير المخطط**: عدّل `schema.js` ← `push` ← `migrate` (dry-run) ← `migrate` مع `confirm`. إن لم يوجد حذف فاستخدم `apply: "safe"`
+- **تغيير المخطط**: عدّل `schema.js` ← `push` ← `migrate` (dry-run) ← راجع ← `migrate` مع `preview_id` و`confirm`. الافتراضي `safe`؛ الحذف يتطلب `apply: "yes"` و`allow_drops: true`
 - **واجهة Mini App**: `deploy` وليس `push` وحده

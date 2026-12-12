@@ -23,7 +23,7 @@ CLI 需要 TTY。使用 `login_bot`：它用 `TGCLOUD_ASSUME_TTY=1` 把令牌写
 
 ## `non-interactive session — specify --safe, --yes, or --dry-run`
 
-使用 `migrate`。默认是 `--dry-run`。应用时需要 `dry_run: false` 和 `confirm: true`。`apply: "safe"` 对应 `--safe`（跳过 warning 删除）。`apply: "yes"` 对应 `--yes`（应用 warning 删除，跳过手动的类型变更）。
+使用 `migrate`。默认是 `--dry-run`。应用需要 `dry_run: false`、返回的 `preview_id` 和 `confirm: true`。默认模式是 `safe`。`apply: "yes"` 会应用 warning 删除，还需要 `allow_drops: true`；手动的类型变更会跳过。
 
 ## 根目录有 `schema.js` 时命令拒绝执行
 

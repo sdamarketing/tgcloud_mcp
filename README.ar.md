@@ -30,8 +30,9 @@
 
 ## الأمان
 
-- الاستدعاءات المدمرة (`reset` و`push --force` وتطبيق `upgrade` والترحيل و`webhook sync --drop-pending`) ترفض العمل من غير `confirm: true`.
-- الرمز يصل إلى الواجهة عبر stdin ويُخفى في كل نتيجة.
+- تتطلب العمليات المدمرة `confirm: true`. يتطلب الترحيل `preview_id` غير متغير، ويتطلب الحذف `allow_drops: true`.
+- شغّل سكربتات البناء للمشروعات الموثوقة فقط. لا يحصل npm على `TGCLOUD_TOKEN`؛ المسارات والمخرجات والعمليات محدودة.
+- يفضل ضبط `TGCLOUD_TOKEN` كسر في العميل. تُخفى الرموز في النتائج، لكن العميل قد يسجل وسائط `login_bot`.
 
 ## التثبيت
 
@@ -62,6 +63,11 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 | `TGCLOUD_CLI` | `npx` | كيف تُشغَّل الواجهة |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | وسائط قبل الأمر الفرعي |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | مهلة أمر واحد |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | حد المخرجات لكل تدفق |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | أقصى عدد للعمليات الفرعية |
+| `TGCLOUD_ALLOWED_ROOTS` | — | جذور المشروعات المسموحة |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | متغيرات إضافية لـ CLI فقط |
+| `TGCLOUD_LOG_METRICS` | — | `1` يفعّل مقاييس آمنة |
 
 بعد تعديل الواجهة الأمامية يستدعي المساعد `deploy`. ‏`push` وحده لا يشغّل المُجمّع.
 

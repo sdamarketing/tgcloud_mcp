@@ -46,8 +46,9 @@
 
 ## Безопасность
 
-- Деструктивные вызовы (`reset`, `push --force`, применение `upgrade` и миграций, `webhook sync --drop-pending`) требуют `confirm: true`.
-- Токен уходит в CLI через stdin и маскируется в ответах.
+- Деструктивные вызовы требуют `confirm: true`. Миграция также требует неизменный `preview_id`, а warning-дропы — `allow_drops: true`.
+- Build-скрипты запускаются только для доверенных проектов. npm не получает `TGCLOUD_TOKEN`; пути, вывод, процессы и параллелизм ограничены.
+- Предпочитайте `TGCLOUD_TOKEN` в секретах клиента. Токены маскируются в ответах, но клиент может логировать аргументы `login_bot`.
 
 ## Установка
 
@@ -79,6 +80,11 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 | `TGCLOUD_CLI` | `npx` | Как запускать CLI |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | Аргументы перед субкомандой |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | Таймаут одной команды |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | Лимит сохраняемого вывода на поток |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | Максимум дочерних процессов |
+| `TGCLOUD_ALLOWED_ROOTS` | — | Разрешённые корни проектов |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Дополнительные env только для CLI |
+| `TGCLOUD_LOG_METRICS` | — | `1` включает безопасные метрики |
 
 После правок фронтенда агент вызывает `deploy`. Голый `push` бандлер не запускает.
 

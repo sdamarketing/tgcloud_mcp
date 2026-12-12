@@ -37,16 +37,27 @@
   или env `TGCLOUD_TOKEN` (CI).
 - **confirm: true** — обязательный параметр деструктивных инструментов
   (`reset`, `push --force`, `migrate`-apply, `webhook sync --drop-pending`).
+  Это guardrail для агента, а не независимое подтверждение человеком.
+- **preview_id** — идентификатор dry-run миграции; apply повторяет план и отклоняет
+  расхождение. По умолчанию `safe`; `--yes` требует ещё `allow_drops: true`.
 
 ## Эксплуатация сервера
 
-- **TGCLOUD_CLI / TGCLOUD_CLI_ARGS** — как запускать CLI (дефолт `npx tgcloud`);
-  в обёртку можно встроить прокси/netns.
+- **TGCLOUD_CLI / TGCLOUD_CLI_ARGS** — пользовательская обёртка CLI (например,
+  прокси/netns). Без них локальный `@tgcloud/cli` запускается напрямую; fallback —
+  `npx --no-install tgcloud`, без неявной загрузки.
 - **TGCLOUD_TIMEOUT_MS** — таймаут команды (дефолт 120000).
+- **TGCLOUD_MAX_OUTPUT_BYTES / TGCLOUD_MAX_CONCURRENCY** — лимит вывода на поток
+  (262144) и числа дочерних процессов (4).
+- **TGCLOUD_ALLOWED_ROOTS** — допустимые корни project_dir через path delimiter;
+  пути и symlink разрешаются через realpath.
+- **TGCLOUD_CLI_ENV_ALLOWLIST** — дополнительные имена env только для CLI;
+  `TGCLOUD_TOKEN` никогда не передаётся npm build/scaffold.
+- **TGCLOUD_LOG_METRICS=1** — метрики без аргументов, payload и значений env.
 - **Скилл** — `skills/tgcloud/` (skills.sh), процедурные знания для агента.
   Канон на английском; та же копия в `agent-plugin/skills/tgcloud/SKILL.md`.
   Отвечает пользователю на его языке.
 - **Agent Plugin** — `agent-plugin/` по спецификации agent-plugins.org 1.0.0:
-  `plugin.json` + `mcp.json` (stdio `npx -y tgcloud-mcp`) + скилл.
+  `plugin.json` + `mcp.json` (stdio `npx -y tgcloud-mcp@0.3.3`) + скилл.
   Без хуков: деплой и миграции остаются явными вызовами инструментов.
 - **Ресурсы** — `tgcloud://docs/*`: справка платформы прямо в MCP, на английском.

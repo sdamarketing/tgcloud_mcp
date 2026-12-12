@@ -61,26 +61,33 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 **opencode** (`~/.config/opencode/opencode.json`):
 
 ```json
-{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp"], "enabled": true } } }
+{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp@0.3.3"], "enabled": true } } }
 ```
 
 **Claude Code / Cursor:**
 
 ```json
-{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 **VS Code** (`mcp.json`):
 
 ```json
-{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 ## Umgebungsvariablen
+
+Standardmäßig läuft das projektlokale `@tgcloud/cli` direkt; Fallback ist `npx --no-install`. Installieren Sie die CLI vorher im Projekt; kein Paket wird implizit geladen.
 
 | Variable | Vorgabe | Zweck |
 |---|---|---|
 | `TGCLOUD_CLI` | `npx` | Befehl, der die CLI startet (darf ein Proxy-Wrapper sein) |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | Argumente vor dem Unterbefehl |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | Timeout eines Befehls. `deploy` lässt `npm run build` mindestens 300000 ms |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | Gespeicherte Bytes pro stdout/stderr |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | Maximale gleichzeitige Kindprozesse |
+| `TGCLOUD_ALLOWED_ROOTS` | — | Erlaubte Projekt-Wurzeln, mit OS-Pfad-Trenner |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Zusätzliche Env-Namen nur für CLI |
+| `TGCLOUD_LOG_METRICS` | — | `1` aktiviert sichere Metriken ohne Args oder Env-Werte |
 | `TGCLOUD_TOKEN` | — | CLI-access-Token statt `tgcloud login` |

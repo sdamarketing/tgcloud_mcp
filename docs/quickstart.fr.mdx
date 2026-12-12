@@ -35,5 +35,5 @@ Assistant : run_handler { module: 'handlers/message', args: '{ chat: { id: 1 }, 
 
 Après une modification du front, l'assistant doit appeler `deploy` (build, puis push).
 Un simple `push` envoie le dossier de build tel qu'il est sur le disque et ne lance pas le bundler.
-Un changement de schéma : `push`, puis `migrate` (aperçu), puis `migrate` avec `confirm: true`.
-S'il n'y a pas de suppression dans l'aperçu, prenez `apply: "safe"`.
+Un changement de schéma : `push`, puis `migrate` (aperçu), puis `migrate` avec son `preview_id` et `confirm: true`.
+Le défaut est `safe` ; les suppressions exigent aussi `allow_drops: true`.

@@ -1,31 +1,49 @@
 ---
 title: 安全
-description: 护栏、令牌与确认
+description: 安全护栏、令牌和确认
 ---
 
 # 安全
 
-`tgcloud-mcp` 是非官方的社区服务器，与 Telegram 无隶属关系。平台的官方工具是 `@tgcloud/cli`。本服务器只启动该 CLI 并返回其输出。供应链说明见 [SECURITY.md](https://github.com/sdamarketing/tgcloud_mcp/blob/main/SECURITY.md)。
+`tgcloud-mcp` 是非官方社区服务器，不隶属于 Telegram。平台官方工具是
+`@tgcloud/cli`。供应链说明见
+[SECURITY.md](https://github.com/sdamarketing/tgcloud_mcp/blob/main/SECURITY.md)。
+
+## 信任与本地代码
+
+只使用可信项目。`deploy` 会执行项目的 `npm run build`，`create_project` 会执行
+npm 脚手架。默认直接运行项目本地的 `@tgcloud/cli`；回退为
+`npx --no-install`，不会隐式下载缺失的 CLI。
+
+子进程只获得受限环境。`TGCLOUD_TOKEN` 和 `TGCLOUD_CLI_ENV_ALLOWLIST` 中的变量
+只传给 CLI，不传给 npm。`TGCLOUD_ALLOWED_ROOTS` 限制项目路径并解析符号链接。
+超时会终止整个进程组，输出和并发数均有限制。
 
 ## 破坏性操作需要 `confirm: true`
 
-- `reset` — 把工作区中的模块文件退回云端快照
+- `reset` — 将模块工作文件恢复到云端快照
 - `force: true` 的 `push` — 覆盖云端状态
-- `dry_run: false` 的 `upgrade` — 把 0.2.0 之前的项目移入 `tgcloud/`
-- `dry_run: false` 的 `migrate` — 应用迁移；`apply` 为 `"yes"` 时包括 `.deprecated` 删除
-- `drop_pending: true` 的 `webhook_sync` — 丢弃积压的 update
+- `dry_run: false` 的 `upgrade` — 将旧布局移入 `tgcloud/`
+- `dry_run: false` 的 `migrate` — 应用已审阅的迁移
+- `drop_pending: true` 的 `webhook_sync` — 丢弃待处理更新
 
-没有 `confirm: true` 时工具会拒绝，并要求助手向用户展示将要改变的内容、得到明确同意后再调用。
+`confirm` 由代理提供，并不是独立的人工同意证明。为防范提示词注入，请在
+MCP 客户端启用工具审批。普通 `push` 和 `deploy` 不要求 `confirm`，但不会迁移数据库。
 
-`deploy` 会构建并 push，且不带 `--force`。它不要求 `confirm`，也不会迁移数据库。
+迁移 dry-run 返回 `preview_id`。应用时会重复 dry-run 并拒绝已变化的计划。
+默认模式为 `safe`。`apply: "yes"` 可能删除数据，还必须提供
+`allow_drops: true` 和 `confirm: true`。
 
 ## 令牌
 
-- CLI access token（`app<id>:<secret>`）通过 stdin 或 `TGCLOUD_TOKEN` 交给 CLI，并在所有工具输出中**掩码**。Bot API 令牌同样会被掩码。
-- 不要把令牌写进项目文件。CLI 保存凭据的 `.tgcloud/` 已由脚手架加入 `.gitignore`。
+- 优先把 `TGCLOUD_TOKEN` 配置为客户端或 CI 密钥。MCP 客户端可能记录
+  `login_bot` 的工具参数。
+- CLI 令牌（`app<id>:<secret>`）、Bot API 令牌和常见命名密钥在工具结果中
+  会被**掩码**。
+- 不要把令牌存入项目文件。脚手架会把 `.tgcloud/` 加入 `.gitignore`。
 
 ## 网络
 
-服务器需要访问 `cloud.telegram.org`。如果本机到不了 Telegram，用代理包装 CLI（`TGCLOUD_CLI` 指向带 `HTTPS_PROXY` 和 `NODE_USE_ENV_PROXY=1` 的脚本）。
-
-除了经由 CLI 访问平台之外，服务器不把令牌发到别处。它也不执行你没有点名的命令。
+CLI 需要访问 `cloud.telegram.org`，npm 操作可能需要 npm registry。可通过带
+`HTTPS_PROXY` 和 `NODE_USE_ENV_PROXY=1` 的 `TGCLOUD_CLI` 包装器使用代理。
+服务器本身不开放远程网络监听。

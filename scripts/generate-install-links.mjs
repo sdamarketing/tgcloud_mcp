@@ -3,14 +3,17 @@
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const entry = path.join(root, 'dist', 'index.js');
-const npmCmd = { command: 'npx', args: ['-y', 'tgcloud-mcp'] };
+const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+const packageSpec = `tgcloud-mcp@${version}`;
+const npmCmd = { command: 'npx', args: ['-y', packageSpec] };
 
 const configs = {
   'opencode (~/.config/opencode/opencode.json)': {
-    mcp: { tgcloud: { type: 'local', command: ['npx', '-y', 'tgcloud-mcp'], enabled: true } },
+    mcp: { tgcloud: { type: 'local', command: ['npx', '-y', packageSpec], enabled: true } },
   },
   'Claude Code (~/.claude.json) / Cursor (~/.cursor/mcp.json)': {
     mcpServers: { tgcloud: npmCmd },

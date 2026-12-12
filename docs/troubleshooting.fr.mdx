@@ -23,7 +23,7 @@ Le nuage et le projet ont divergé : `fetch` → `diff` → `push` (ou, en conna
 
 ## `non-interactive session — specify --safe, --yes, or --dry-run`
 
-Utilisez `migrate`. Le défaut est `--dry-run`. Appliquer exige `dry_run: false` et `confirm: true`. `apply: "safe"` correspond à `--safe` (les suppressions en avertissement sont sautées). `apply: "yes"` correspond à `--yes` (ces suppressions sont appliquées, les changements de type manuels non).
+Utilisez `migrate`. Le défaut est `--dry-run`. L'application exige `dry_run: false`, le `preview_id` reçu et `confirm: true`. Le mode par défaut est `safe`. `apply: "yes"` applique les suppressions et exige `allow_drops: true` ; les changements manuels de type sont sautés.
 
 ## Les commandes refusent un projet dont `schema.js` est à la racine
 

@@ -1,31 +1,52 @@
 ---
 title: Sécurité
-description: Gardes, jetons et confirmation
+description: Garde-fous, jetons et confirmations
 ---
 
 # Sécurité
 
-`tgcloud-mcp` est un serveur communautaire non officiel, sans lien avec Telegram. L'outil officiel de la plateforme est `@tgcloud/cli`. Ce serveur ne fait que lancer cette CLI et renvoyer sa sortie. La chaîne d'approvisionnement est décrite dans [SECURITY.md](https://github.com/sdamarketing/tgcloud_mcp/blob/main/SECURITY.md).
+`tgcloud-mcp` est un serveur communautaire non officiel, non affilié à Telegram.
+L'outil officiel est `@tgcloud/cli`. La chaîne d'approvisionnement est décrite
+dans [SECURITY.md](https://github.com/sdamarketing/tgcloud_mcp/blob/main/SECURITY.md).
+
+## Confiance et code local
+
+N'utilisez que des projets de confiance. `deploy` exécute le `npm run build` du
+projet et `create_project` le scaffold npm. Par défaut, le CLI local
+`@tgcloud/cli` est lancé directement ; le repli est `npx --no-install`, sans
+téléchargement implicite.
+
+Les processus enfants reçoivent un environnement restreint. `TGCLOUD_TOKEN` et
+les noms de `TGCLOUD_CLI_ENV_ALLOWLIST` vont uniquement au CLI, jamais à npm.
+`TGCLOUD_ALLOWED_ROOTS` limite les chemins, liens symboliques compris. Les
+timeouts tuent le groupe de processus ; sortie et parallélisme sont limités.
 
 ## Les opérations destructives exigent `confirm: true`
 
-- `reset` — ramener les fichiers de modules à l'instantané du nuage
-- `push` avec `force: true` — écraser l'état du nuage
-- `upgrade` avec `dry_run: false` — déplacer un projet d'avant 0.2.0 dans `tgcloud/`
-- `migrate` avec `dry_run: false` — appliquer les migrations, y compris les suppressions `.deprecated` quand `apply` vaut `"yes"`
-- `webhook_sync` avec `drop_pending: true` — abandonner la file d'updates
+- `reset` — restaurer les modules depuis le snapshot cloud
+- `push` avec `force: true` — écraser l'état cloud
+- `upgrade` avec `dry_run: false` — déplacer l'ancien layout dans `tgcloud/`
+- `migrate` avec `dry_run: false` — appliquer une migration examinée
+- `webhook_sync` avec `drop_pending: true` — abandonner les updates en attente
 
-Sans `confirm: true`, l'outil refuse et demande à l'assistant de montrer à l'utilisateur exactement ce qui va changer et d'obtenir un oui explicite.
+`confirm` vient de l'agent et ne prouve pas un consentement humain indépendant.
+Activez l'approbation des outils dans le client MCP contre l'injection de prompt.
+Un `push` normal et `deploy` publient sans `confirm`, sans migrer la base.
 
-`deploy` construit et pousse sans `--force`. Il ne demande pas `confirm` et ne migre pas.
+Le dry-run de migration renvoie `preview_id`. L'application le répète et refuse
+un plan modifié. Le mode par défaut est `safe`. `apply: "yes"` peut supprimer
+des données et exige aussi `allow_drops: true`.
 
 ## Jetons
 
-- Le jeton d'accès CLI (`app<id>:<secret>`) va à la CLI via stdin ou `TGCLOUD_TOKEN` et est **masqué** dans chaque résultat, comme les jetons Bot API.
-- Ne stockez pas les jetons dans les fichiers du projet. `.tgcloud/`, où la CLI enregistre les identifiants, est ignoré par git grâce à l'échafaudage.
+- Préférez `TGCLOUD_TOKEN` comme secret du client/CI. Le client MCP peut
+  enregistrer les arguments de `login_bot`.
+- Les jetons CLI (`app<id>:<secret>`), Bot API et secrets nommés courants sont
+  **masqués** dans les résultats.
+- Ne stockez aucun jeton dans le projet. `.tgcloud/` est ignoré par le scaffold.
 
 ## Réseau
 
-Le serveur doit atteindre `cloud.telegram.org`. Si Telegram est injoignable, dirigez l'enveloppe de la CLI à travers un proxy (`TGCLOUD_CLI` → un script avec `HTTPS_PROXY` et `NODE_USE_ENV_PROXY=1`).
-
-Le serveur n'envoie les jetons nulle part ailleurs que par la CLI, qui parle à la plateforme. Il n'exécute pas de code au-delà de la commande CLI demandée.
+Le CLI accède à `cloud.telegram.org` ; les opérations npm peuvent accéder au
+registre npm. Un proxy se configure via un wrapper `TGCLOUD_CLI` avec
+`HTTPS_PROXY` et `NODE_USE_ENV_PROXY=1`. Le serveur n'ouvre aucun listener distant.

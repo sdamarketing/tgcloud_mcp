@@ -33,4 +33,4 @@ description: 几分钟对话，从零到一个在线机器人
 - [安全](security.zh) — 护栏与令牌
 - [教程](cookbook.zh) — 带数据库、按钮和 Mini App 的机器人
 
-改完前端后应调用 `deploy`（先构建再 push）。单独的 `push` 只上传磁盘上现有的构建目录，不会运行打包器。改 schema 的顺序是 `push`，然后 `migrate`（预览），再带 `confirm: true` 的 `migrate`。预览里没有删除时用 `apply: "safe"`。
+改完前端后应调用 `deploy`（先构建再 push）。单独的 `push` 只上传磁盘上现有的构建目录，不会运行打包器。改 schema 的顺序是 `push`，然后 `migrate`（预览），再带其 `preview_id` 和 `confirm: true` 的 `migrate`。默认 `safe`；删除还需要 `allow_drops: true`。

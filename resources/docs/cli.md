@@ -1,6 +1,7 @@
 # tgcloud CLI
 
 Requires Node.js 18+. The CLI is a local dev dependency (`@tgcloud/cli`). From the project directory: `npx tgcloud <cmd>`. Every command works from a subfolder of the project.
+The MCP server runs the local CLI binary directly; its fallback is `npx --no-install tgcloud`, so it never downloads a missing CLI implicitly.
 
 ## Start
 
@@ -76,6 +77,7 @@ npx tgcloud migrate --local      # diff against local schema.js instead of the d
 Each pending change is `safe`, `warning`, or `manual`. Drops happen only through `.deprecated('reason')` on a column, table, or index; deleting a declaration drops nothing. A column type change is manual: do it yourself with `db.run(...)`. **There are no foreign keys** — `.references()` / `foreignKey()` throw at declaration time.
 
 For an agent, do not run a bare `migrate`. Use `--dry-run` to preview, then `--safe` or `--yes`.
+The MCP `migrate` tool returns a `preview_id` and requires it for apply. Its default is `safe`; `apply: "yes"` additionally requires `allow_drops: true` and `confirm: true`.
 
 ## Webhook
 

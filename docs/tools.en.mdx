@@ -50,7 +50,7 @@ Every tool takes `project_dir` — an absolute path to a tgcloud project
 | Tool | CLI command | Description |
 |---|---|---|
 | `run_handler` | `tgcloud run` | Run a handler or endpoint without deploying. `args` and `ctx` are JSON5. `args` is the first argument (the payload: a `Message` for a handler, the input for an endpoint); `ctx` is the second (`ctx.update` is the raw Update for a handler, including `update_id`; `initData` for an endpoint) |
-| `migrate` | `tgcloud migrate` | `dry_run: true` (default) previews. Applying needs `dry_run: false` and `confirm: true`. `apply: "safe"` is `--safe`; `apply: "yes"` (default when applying) is `--yes`. `local: true` is `--local` |
+| `migrate` | `tgcloud migrate` | Dry-run returns `preview_id`. Applying needs `dry_run: false`, that ID and `confirm: true`; the repeated plan must match. Default is `safe`. `apply: "yes"` also needs `allow_drops: true`. `local: true` is `--local` |
 
 ## Webhook {#webhook}
 
@@ -66,5 +66,5 @@ Adding or removing a handler can leave the webhook out of sync. `push` does not 
 - **Silent bot**: `webhook_status` → `status` / `diff` → `push` → `webhook_sync`
 - **Deployed logs**: no command downloads them; read `webhook_status`'s last delivery error, then reproduce with `run_handler` (its `console.*` is local output, not the deployed bot's)
 - **Revision conflict on push**: `fetch` → `diff` → `push` (or `force` with `confirm`)
-- **Schema change**: edit `schema.js` → `push` → `migrate` (dry-run) → `migrate` with `confirm`. Prefer `apply: "safe"` when nothing is dropped
+- **Schema change**: edit `schema.js` → `push` → `migrate` (dry-run) → review → `migrate` with `preview_id` and `confirm`. Default is `safe`; warning drops need `apply: "yes"` and `allow_drops: true`
 - **Mini App front-end**: `deploy`, not a bare `push`

@@ -27,9 +27,9 @@ Cloud and project are out of sync: `fetch` → `diff` → `push`
 
 ## `non-interactive session — specify --safe, --yes, or --dry-run`
 
-Use `migrate`. The default is `--dry-run`. Applying needs `dry_run: false` and
-`confirm: true`. `apply: "safe"` maps to `--safe` (skip warning drops).
-`apply: "yes"` maps to `--yes` (apply warning drops, skip manual type changes).
+Use `migrate`. The default is `--dry-run`. Applying needs `dry_run: false`, the
+returned `preview_id` and `confirm: true`. The default apply mode is `safe`.
+`apply: "yes"` applies warning drops and also needs `allow_drops: true`; manual type changes are skipped.
 
 ## Commands refuse a project that has `schema.js` at the root
 

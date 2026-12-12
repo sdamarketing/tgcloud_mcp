@@ -35,5 +35,5 @@ Agent: run_handler { module: 'handlers/message', args: '{ chat: { id: 1 }, text:
 
 After front-end edits, the agent should call `deploy` (build, then push).
 A plain `push` uploads the build folder as it is and does not run the bundler.
-A schema change is `push`, then `migrate` (preview), then `migrate` with
-`confirm: true`. Prefer `apply: "safe"` when the preview has no drops.
+A schema change is `push`, then `migrate` (preview), then `migrate` with its
+`preview_id` and `confirm: true`. The default is `safe`; warning drops also need `allow_drops: true`.

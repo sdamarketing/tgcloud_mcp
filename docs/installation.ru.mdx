@@ -65,26 +65,33 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 **opencode** (`~/.config/opencode/opencode.json`):
 
 ```json
-{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp"], "enabled": true } } }
+{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp@0.3.3"], "enabled": true } } }
 ```
 
 **Claude Code / Cursor:**
 
 ```json
-{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 **VS Code** (`mcp.json`):
 
 ```json
-{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 ## Переменные окружения
+
+По умолчанию запускается локальный `@tgcloud/cli` проекта; fallback — `npx --no-install`. Установите CLI в проект заранее: неявной загрузки пакета нет.
 
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
 | `TGCLOUD_CLI` | `npx` | Команда запуска CLI (можно обёртку с прокси) |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | Аргументы перед субкомандой |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | Таймаут одной команды. `deploy` даёт сборке не меньше 300000 мс |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | Сохраняемые байты каждого stdout/stderr |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | Максимум одновременных дочерних процессов |
+| `TGCLOUD_ALLOWED_ROOTS` | — | Разрешённые корни проектов через path delimiter ОС |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Дополнительные имена env только для CLI, через запятую |
+| `TGCLOUD_LOG_METRICS` | — | `1` включает метрики без аргументов и значений env |
 | `TGCLOUD_TOKEN` | — | CLI access token вместо `tgcloud login` |

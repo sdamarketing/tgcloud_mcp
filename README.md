@@ -58,10 +58,12 @@ English, Russian, Chinese, Arabic, German, and French.
 ## Security
 
 - **Destructive calls need confirmation.** `reset`, `push --force`, applying
-  `upgrade`, applying migrations, and `webhook sync --drop-pending` refuse to
-  run without `confirm: true`. The assistant shows the change and asks first.
-- **Tokens do not leak.** The bot token goes to the CLI on stdin and is masked
-  in every tool result.
+  `upgrade`, migrations, and `webhook sync --drop-pending` require `confirm: true`.
+  Migration apply also needs an unchanged `preview_id`; drops need `allow_drops: true`.
+- **Restricted execution.** Build scripts run only for trusted projects. npm gets
+  no `TGCLOUD_TOKEN`; paths, output, concurrency and process trees are controlled.
+- **Prefer secret configuration.** Configure `TGCLOUD_TOKEN` as a client secret.
+  Tokens are masked in results, but MCP clients may log `login_bot` arguments.
 
 ## Install
 
@@ -121,11 +123,16 @@ Details: **[docs/SETUP.md](docs/SETUP.md)**.
 | `TGCLOUD_CLI` | `npx` | How to launch the CLI (a global `tgcloud` is fine) |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | Arguments before the subcommand |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | Timeout of one CLI command |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | Retained bytes per stdout/stderr stream |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | Maximum simultaneous child processes |
+| `TGCLOUD_ALLOWED_ROOTS` | — | OS-path-delimited allowed project roots |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Extra env names passed only to CLI |
+| `TGCLOUD_LOG_METRICS` | — | `1` enables safe command metrics |
 
 ## Example
 
 > **You:** create an echo bot in ~/bots/echo
-> **Agent:** `create_project` → `login_bot` (asks @BotFather for the token) → edits `handlers/message.js` → `push` → `webhook_sync`. The bot is live.
+> **Agent:** `create_project` → uses secret `TGCLOUD_TOKEN` (or `login_bot` when argument logging is acceptable) → edits `handlers/message.js` → `push` → `webhook_sync`. The bot is live.
 > **You:** test it
 > **Agent:** `run_handler` with `{ chat: { id: 1 }, text: "hi" }` and shows the output and logs.
 

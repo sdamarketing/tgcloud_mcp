@@ -20,7 +20,7 @@
       "environmentVariables": [
         {
           "name": "TGCLOUD_CLI",
-          "description": "Command that launches the tgcloud CLI (default npx; may be a proxy wrapper)",
+          "description": "Custom tgcloud CLI launcher; by default the project-local CLI runs directly with npx --no-install fallback",
           "isRequired": false
         },
         {
@@ -32,6 +32,33 @@
           "name": "TGCLOUD_TIMEOUT_MS",
           "description": "Timeout of one CLI command, in milliseconds",
           "default": "120000",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_ALLOWED_ROOTS",
+          "description": "Optional OS-path-delimited list of roots that project_dir must stay within",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_MAX_OUTPUT_BYTES",
+          "description": "Maximum retained stdout and stderr bytes per stream",
+          "default": "262144",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_MAX_CONCURRENCY",
+          "description": "Maximum number of simultaneous child processes",
+          "default": "4",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_CLI_ENV_ALLOWLIST",
+          "description": "Comma-separated extra environment variable names passed only to the tgcloud CLI",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_LOG_METRICS",
+          "description": "Set to 1 for safe command metrics without arguments, payloads, or environment values",
           "isRequired": false
         },
         {
@@ -49,6 +76,33 @@
         "type": "stdio"
       },
       "environmentVariables": [
+        {
+          "name": "TGCLOUD_ALLOWED_ROOTS",
+          "description": "Optional OS-path-delimited list of roots that project_dir must stay within",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_MAX_OUTPUT_BYTES",
+          "description": "Maximum retained stdout and stderr bytes per stream",
+          "default": "262144",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_MAX_CONCURRENCY",
+          "description": "Maximum number of simultaneous child processes",
+          "default": "4",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_CLI_ENV_ALLOWLIST",
+          "description": "Comma-separated extra environment variable names passed only to the tgcloud CLI",
+          "isRequired": false
+        },
+        {
+          "name": "TGCLOUD_LOG_METRICS",
+          "description": "Set to 1 for safe command metrics without arguments, payloads, or environment values",
+          "isRequired": false
+        },
         {
           "name": "TGCLOUD_TOKEN",
           "description": "CLI access token from @BotFather (form app<id>:<secret>)",

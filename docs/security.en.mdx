@@ -5,37 +5,52 @@ description: Guardrails, tokens and confirmations
 
 # Security
 
-`tgcloud-mcp` is an unofficial community server. It is not affiliated with
-Telegram. The official platform tool is `@tgcloud/cli`. This server only
-launches that CLI and returns its output. Supply-chain notes are in
-[SECURITY.md](https://github.com/sdamarketing/tgcloud_mcp/blob/main/SECURITY.md).
+`tgcloud-mcp` is an unofficial community server and is not affiliated with
+Telegram. The official platform tool is `@tgcloud/cli`. Supply-chain notes are
+in [SECURITY.md](https://github.com/sdamarketing/tgcloud_mcp/blob/main/SECURITY.md).
+
+## Trust and local code
+
+Use only trusted projects. `deploy` executes the project's `npm run build`, and
+`create_project` executes the npm scaffold. By default the server resolves the
+project-local `@tgcloud/cli` directly; the fallback is `npx --no-install`, so a
+missing CLI is not downloaded implicitly.
+
+Child processes receive a restricted environment. `TGCLOUD_TOKEN` and extra
+names from `TGCLOUD_CLI_ENV_ALLOWLIST` are passed only to the CLI, not to npm.
+Set `TGCLOUD_ALLOWED_ROOTS` to restrict project directories, including symlink
+resolution. Timeouts kill the process group; output and concurrency are bounded.
 
 ## Destructive operations require `confirm: true`
 
 - `reset` — discard working module files back to the cloud snapshot
 - `push` with `force: true` — overwrite cloud state
 - `upgrade` with `dry_run: false` — move a pre-0.2.0 project into `tgcloud/`
-- `migrate` with `dry_run: false` — apply migrations, including `.deprecated` drops when `apply` is `"yes"`
+- `migrate` with `dry_run: false` — apply a reviewed migration
 - `webhook_sync` with `drop_pending: true` — drop the pending update queue
 
-Without `confirm: true` the tool refuses and tells the agent to show the user
-exactly what will change and get an explicit yes.
+`confirm` is supplied by the agent and is not independent proof of human
+consent. Enable tool approval in the MCP client to mitigate prompt injection.
+`deploy` and a normal `push` publish changes without `confirm`; neither migrates
+the database.
 
-`deploy` builds and pushes without `--force`. It does not ask for `confirm`.
-It still does not migrate.
+Migration dry-run returns a `preview_id`. Applying requires that ID and repeats
+the dry-run; a changed plan is refused. The default mode is `safe`.
+`apply: "yes"` includes warning drops and additionally requires
+`allow_drops: true` together with `confirm: true`.
 
 ## Tokens
 
-- The CLI access token (`app<id>:<secret>`) goes to the CLI via stdin or
-  `TGCLOUD_TOKEN` and is **masked** in every tool result, as are Bot API tokens.
+- Prefer `TGCLOUD_TOKEN` configured as a client/CI secret. `login_bot` accepts a
+  tool argument for compatibility, but MCP clients may log tool arguments.
+- CLI access tokens (`app<id>:<secret>`), Bot API tokens and common named
+  secrets are **masked** in tool results.
 - Do not store tokens in project files. `.tgcloud/`, where the CLI saves
   credentials, is gitignored by the scaffold.
 
 ## Network access
 
-The server needs access to `cloud.telegram.org`. If Telegram is unreachable
-from the machine, point the CLI wrapper through a proxy
+The CLI needs access to `cloud.telegram.org`; npm operations may need the npm
+registry. If Telegram is unreachable, point the CLI wrapper through a proxy
 (`TGCLOUD_CLI` → a script with `HTTPS_PROXY` and `NODE_USE_ENV_PROXY=1`).
-
-The server does not send tokens anywhere except through the CLI, which talks
-to the platform. It does not run arbitrary code beyond the CLI command you asked for.
+The server has no remote network listener of its own.

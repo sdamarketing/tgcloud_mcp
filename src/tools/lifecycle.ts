@@ -1,11 +1,8 @@
 import * as z from 'zod/v4';
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { TgcloudRunner } from '../runner.js';
+import { cliTokenSchema, moduleTargetSchema, projectDirSchema, projectNameSchema } from '../schemas.js';
 import { dangerTool, runTool } from '../utils.js';
-
-const projectDir = z
-  .string()
-  .describe('Absolute path to a tgcloud project directory (contains .tgcloud/)');
 
 export function registerLifecycleTools(server: McpServer, runner: TgcloudRunner) {
   server.registerTool(
@@ -14,20 +11,19 @@ export function registerLifecycleTools(server: McpServer, runner: TgcloudRunner)
       title: 'Create a bot project',
       description:
         'Scaffolds a serverless bot with `npm create @tgcloud/bot <name>` inside parent_dir. ' +
-        'Needs Node.js 18+ and the npm registry. Does not overwrite existing files.',
+        'Needs Node.js 18+ and the npm registry. Does not overwrite existing files. ' +
+        'Project and parent paths are restricted by TGCLOUD_ALLOWED_ROOTS when configured.',
       inputSchema: z.object({
-        parent_dir: z.string().describe('Absolute path of the directory that will contain the new project'),
-        name: z
-          .string()
-          .regex(/^[a-z0-9][a-z0-9._-]*$/i, 'Project name: letters, digits, dots, hyphens, underscores')
-          .describe('New project directory name, for example my-bot'),
+        parent_dir: projectDirSchema.describe('Absolute path of the directory that will contain the new project'),
+        name: projectNameSchema,
       }),
     },
-    async (args) =>
+    async (args, { mcpReq: { signal } }) =>
       runTool(async () => {
-        const parent = runner.resolveProjectDir(args.parent_dir);
-        const out = await runner.exec('npm', ['create', '--yes', '@tgcloud/bot', args.name], {
+        const parent = await runner.resolveProjectDir(args.parent_dir);
+        const out = await runner.execOrThrow('npm', ['create', '--yes', '@tgcloud/bot', args.name], {
           cwd: parent,
+          signal,
         });
         return runner.format(out);
       }),
@@ -42,12 +38,13 @@ export function registerLifecycleTools(server: McpServer, runner: TgcloudRunner)
         'handlers/, endpoints/, lib/, tgcloud.jsonc, AGENTS.md, docs/tgcloud-sdk.md. ' +
         'In a front-end project it detects the bundler, sets static.source, and adds an npm run deploy ' +
         'script (build, then push) without overwriting files you already have.',
-      inputSchema: z.object({ project_dir: projectDir }),
+      inputSchema: z.object({ project_dir: projectDirSchema }),
     },
-    async (args) =>
+    async (args, { mcpReq: { signal } }) =>
       runTool(async () => {
-        const cwd = runner.resolveProjectDir(args.project_dir);
-        return runner.format(await runner.tgcloud(['init'], { cwd }));
+        const cwd = await runner.resolveProjectDir(args.project_dir);
+        return runner.withProjectLock(cwd, async () =>
+          runner.format(await runner.tgcloudOrThrow(['init'], { cwd, signal })), signal);
       }),
   );
 
@@ -58,26 +55,26 @@ export function registerLifecycleTools(server: McpServer, runner: TgcloudRunner)
       description:
         'Runs `tgcloud login` with a CLI access token (app<id>:<secret> from @BotFather → your bot → ' +
         'Serverless → CLI Access → Access token). This is NOT the Bot API token (123456:AA…). ' +
-        'The CLI wants a TTY, so the token is written to stdin with TGCLOUD_ASSUME_TTY=1 and masked ' +
-        'in every tool result. NEVER show the token to the user after this call. ' +
-        'In CI, set TGCLOUD_TOKEN and skip login.',
+        'The token is written to stdin with TGCLOUD_ASSUME_TTY=1 and masked in every tool result. ' +
+        'Prefer TGCLOUD_TOKEN configured as a client secret: MCP clients may log tool arguments. ' +
+        'NEVER show the token to the user after this call.',
       inputSchema: z.object({
-        project_dir: projectDir,
-        token: z
-          .string()
-          .regex(/^app\d+:[A-Za-z0-9_-]+$/, 'Expected a CLI access token of the form app<id>:<secret>')
-          .describe('CLI access token from @BotFather (Serverless → CLI Access), form app<id>:<secret>'),
+        project_dir: projectDirSchema,
+        token: cliTokenSchema,
       }),
     },
-    async (args) =>
+    async (args, { mcpReq: { signal } }) =>
       runTool(async () => {
-        const cwd = runner.resolveProjectDir(args.project_dir);
-        const out = await runner.tgcloud(['login'], {
-          cwd,
-          input: `${args.token}\n`,
-          env: { TGCLOUD_ASSUME_TTY: '1' },
-        });
-        return runner.format(out);
+        const cwd = await runner.resolveProjectDir(args.project_dir, { requireProject: true });
+        return runner.withProjectLock(cwd, async () => {
+          const out = await runner.tgcloudOrThrow(['login'], {
+            cwd,
+            input: `${args.token}\n`,
+            env: { TGCLOUD_ASSUME_TTY: '1' },
+            signal,
+          });
+          return runner.format(out);
+        }, signal);
       }),
   );
 
@@ -87,27 +84,18 @@ export function registerLifecycleTools(server: McpServer, runner: TgcloudRunner)
       title: 'Add a module',
       description:
         'Scaffolds a module with `tgcloud add <target>` (tgcloud/ layout). ' +
-        'handlers/<type> is one flat update handler (message, edited_message, callback_query, ' +
-        'inline_query, chosen_inline_result, shipping_query, pre_checkout_query, poll, poll_answer, ' +
-        'my_chat_member, chat_member, chat_join_request, message_reaction, channel_post, …). ' +
-        'endpoints/<name> is a Mini App function (POST /api/<name>; identifier, not starting with a digit). ' +
-        'lib/<path> is shared code and may be nested. Existing files are never overwritten.',
+        'handlers/<type> and endpoints/<name> are flat; lib/<path> may be nested. ' +
+        'Absolute paths, options, empty segments and traversal are rejected. Existing files are never overwritten.',
       inputSchema: z.object({
-        project_dir: projectDir,
-        target: z
-          .string()
-          .regex(
-            /^(handlers|endpoints|lib)\/[a-z0-9._/-]+$/i,
-            'target: handlers/<type>, endpoints/<name>, or lib/<path>',
-          )
-          .describe('Module path, for example handlers/callback_query, endpoints/getProfile, or lib/cart'),
+        project_dir: projectDirSchema,
+        target: moduleTargetSchema,
       }),
     },
-    async (args) =>
+    async (args, { mcpReq: { signal } }) =>
       runTool(async () => {
-        const cwd = runner.resolveProjectDir(args.project_dir);
-        const out = await runner.tgcloud(['add', args.target], { cwd });
-        return runner.format(out);
+        const cwd = await runner.resolveProjectDir(args.project_dir, { requireProject: true });
+        return runner.withProjectLock(cwd, async () =>
+          runner.format(await runner.tgcloudOrThrow(['add', args.target], { cwd, signal })), signal);
       }),
   );
 
@@ -121,25 +109,21 @@ export function registerLifecycleTools(server: McpServer, runner: TgcloudRunner)
         'Keeps the bot link; nothing needs to be redeployed. dry_run defaults to true and only ' +
         'prints the planned moves. Applying (dry_run: false) requires confirm: true.',
       inputSchema: z.object({
-        project_dir: projectDir,
-        dry_run: z
-          .boolean()
-          .optional()
-          .describe('true (default) — print planned moves only (--dry-run)'),
+        project_dir: projectDirSchema,
+        dry_run: z.boolean().optional().describe('true (default) — print planned moves only (--dry-run)'),
         confirm: z.boolean().optional().describe('Required confirm: true when dry_run is false'),
       }),
     },
-    async (args) => {
-      if (args.dry_run !== false) {
-        return runTool(async () => {
-          const cwd = runner.resolveProjectDir(args.project_dir);
-          return runner.format(await runner.tgcloud(['upgrade', '--dry-run'], { cwd }));
-        });
-      }
-      return dangerTool(args, async () => {
-        const cwd = runner.resolveProjectDir(args.project_dir);
-        return runner.format(await runner.tgcloud(['upgrade'], { cwd }));
-      });
+    async (args, { mcpReq: { signal } }) => {
+      const execute = async () => {
+        const cwd = await runner.resolveProjectDir(args.project_dir);
+        return runner.withProjectLock(cwd, async () => {
+          const cliArgs = ['upgrade'];
+          if (args.dry_run !== false) cliArgs.push('--dry-run');
+          return runner.format(await runner.tgcloudOrThrow(cliArgs, { cwd, signal }));
+        }, signal);
+      };
+      return args.dry_run === false ? dangerTool(args, execute) : runTool(execute);
     },
   );
 }

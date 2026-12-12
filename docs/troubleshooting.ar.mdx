@@ -23,7 +23,7 @@ description: أخطاء شائعة وعلاجها
 
 ## `non-interactive session — specify --safe, --yes, or --dry-run`
 
-استخدم `migrate`. الافتراضي `--dry-run`. التطبيق يحتاج `dry_run: false` و`confirm: true`. يقابل `apply: "safe"` العلم `--safe` (يتجاوز حذف التحذير). ويقابل `apply: "yes"` العلم `--yes` (يطبّق حذف التحذير ويتجاوز تغيير النوع اليدوي).
+استخدم `migrate`. الافتراضي `--dry-run`. يحتاج التطبيق `dry_run: false` و`preview_id` المعاد و`confirm: true`. الوضع الافتراضي `safe`. يطبق `apply: "yes"` حذف التحذير ويتطلب `allow_drops: true`، ويتجاوز تغيير النوع اليدوي.
 
 ## الأوامر ترفض مشروعًا فيه `schema.js` في الجذر
 

@@ -60,26 +60,33 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 **opencode**（`~/.config/opencode/opencode.json`）：
 
 ```json
-{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp"], "enabled": true } } }
+{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp@0.3.3"], "enabled": true } } }
 ```
 
 **Claude Code / Cursor：**
 
 ```json
-{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 **VS Code**（`mcp.json`）：
 
 ```json
-{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp"] } } }
+{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
 ```
 
 ## 环境变量
+
+默认直接运行项目本地的 `@tgcloud/cli`，回退为 `npx --no-install`。请先在项目中安装 CLI，不会隐式下载软件包。
 
 | 变量 | 默认值 | 作用 |
 |---|---|---|
 | `TGCLOUD_CLI` | `npx` | 启动 CLI 的命令（可以是代理包装） |
 | `TGCLOUD_CLI_ARGS` | `tgcloud` | 子命令前面的参数 |
 | `TGCLOUD_TIMEOUT_MS` | `120000` | 单条命令超时。`deploy` 为 `npm run build` 至少留 300000 毫秒 |
+| `TGCLOUD_MAX_OUTPUT_BYTES` | `262144` | 每个 stdout/stderr 保留的字节数 |
+| `TGCLOUD_MAX_CONCURRENCY` | `4` | 最大同时子进程数 |
+| `TGCLOUD_ALLOWED_ROOTS` | — | 以操作系统路径分隔符分隔的项目根目录 |
+| `TGCLOUD_CLI_ENV_ALLOWLIST` | — | 仅传给 CLI 的额外环境变量名 |
+| `TGCLOUD_LOG_METRICS` | — | `1` 启用不含参数和环境值的安全指标 |
 | `TGCLOUD_TOKEN` | — | CLI access token，用来代替 `tgcloud login` |

@@ -46,6 +46,25 @@ ok()   { printf '  %s %s\n' "${C_GREEN}✔${C_OFF}" "$*"; }
 warn() { printf '  %s %s\n' "${C_YELLOW}⚠${C_OFF}" "$*"; }
 die()  { printf '  %s %s\n' "${C_RED}✖${C_OFF}" "$*" >&2; exit 1; }
 
+repo_identity() {
+  printf '%s' "$1" | sed -E \
+    -e 's/^git\+//' \
+    -e 's#^git@([^:]+):#https://\1/#' \
+    -e 's#^ssh://git@([^/]+)/#https://\1/#' \
+    -e 's/\.git$//' \
+    -e 's#/$##'
+}
+
+OLD_HEAD=""
+UPDATE_IN_PROGRESS="no"
+rollback_update() {
+  [ "$UPDATE_IN_PROGRESS" = "yes" ] || return 0
+  warn "Restoring the previous installation"
+  git -C "$INSTALL_DIR" reset --hard "$OLD_HEAD" --quiet || true
+  (cd "$INSTALL_DIR" && npm ci --ignore-scripts --no-fund --no-audit --loglevel=error && npm run build) || true
+  UPDATE_IN_PROGRESS="no"
+}
+
 # Арт «TGCLOUD» (figlet standard). Heredoc, чтобы бэкслеши не съел shell.
 ART_ROWS=()
 while IFS= read -r __banner_line; do
@@ -368,12 +387,12 @@ normalize_lang() {
   local raw
   raw=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
   case "$raw" in
-    en*|english) printf en ;;
-    ru*|russian|рус*) printf ru ;;
+    en*) printf en ;;
+    ru*|рус*) printf ru ;;
     zh*|chinese|cn|中文) printf zh ;;
-    ar*|arabic|العربية) printf ar ;;
-    de*|german|deutsch) printf de ;;
-    fr*|french|français|francais) printf fr ;;
+    ar*|العربية) printf ar ;;
+    de*) printf de ;;
+    fr*) printf fr ;;
     *) printf '' ;;
   esac
 }
@@ -415,7 +434,7 @@ choose_lang() {
       ''|1|en|english) UI_LANG=en; return ;;
       2|ru|russian|рус*) UI_LANG=ru; return ;;
       3|zh|chinese|cn|中文) UI_LANG=zh; return ;;
-      4|ar|arabic|العربية) UI_LANG=ar; return ;;
+      4|ar|arabic|'العربية') UI_LANG='ar'; return ;;
       5|de|german|deutsch) UI_LANG=de; return ;;
       6|fr|french|français|francais) UI_LANG=fr; return ;;
       *) printf '  1–6\n' ;;
@@ -449,8 +468,13 @@ ok "node $(node -v)"
 
 if [ -d "$INSTALL_DIR/.git" ]; then
   say "  $(msg updating_existing)"
+  ACTUAL_ORIGIN="$(git -C "$INSTALL_DIR" remote get-url origin)"
+  [ "$(repo_identity "$ACTUAL_ORIGIN")" = "$(repo_identity "$REPO_URL")" ] || die "$(msg dir_exists)"
+  [ -z "$(git -C "$INSTALL_DIR" status --porcelain)" ] || die "Installation has local changes; save or remove them before updating."
+  OLD_HEAD="$(git -C "$INSTALL_DIR" rev-parse HEAD)"
   spin "$(msg updating_code)" -- git -C "$INSTALL_DIR" fetch --quiet origin
   git -C "$INSTALL_DIR" reset --hard origin/main --quiet
+  UPDATE_IN_PROGRESS="yes"
   ok "$(msg code_updated)"
 elif [ -e "$INSTALL_DIR" ]; then
   die "$(msg dir_exists)"
@@ -459,9 +483,19 @@ else
 fi
 
 cd "$INSTALL_DIR"
-spin "$(msg installing_deps)" -- npm install --no-fund --no-audit --loglevel=error
-spin "$(msg building)" -- npm run build
-SMOKE_OUT="$(npm run smoke --silent </dev/null)" || die "$(msg smoke_failed)"
+if ! spin "$(msg installing_deps)" -- npm ci --ignore-scripts --no-fund --no-audit --loglevel=error; then
+  rollback_update
+  die "npm ci failed"
+fi
+if ! spin "$(msg building)" -- npm run build; then
+  rollback_update
+  die "Build failed"
+fi
+if ! SMOKE_OUT="$(npm run smoke --silent </dev/null)"; then
+  rollback_update
+  die "$(msg smoke_failed)"
+fi
+UPDATE_IN_PROGRESS="no"
 ok "$SMOKE_OUT"
 
 VERSION="$(node -p "require('./package.json').version" 2>/dev/null || echo '?')"
@@ -482,7 +516,7 @@ fi
 
 printf '\n'
 printf '%s\n' "${C_BOLD}${C_GREEN}═══════════════════════════════════════════════════════════════${C_OFF}"
-printf '%s\n' "${C_BOLD}${C_GREEN}  tgcloud-mcp v${VERSION} — $(msg done)${C_OFF}"
+printf '%s\n' "${C_BOLD}${C_GREEN}  tgcloud-mcp v${VERSION} — $(msg 'done')${C_OFF}"
 printf '%s\n' "${C_BOLD}${C_GREEN}═══════════════════════════════════════════════════════════════${C_OFF}"
 printf '\n'
 printf '  %s:  %s\n' "$(msg folder)" "$INSTALL_DIR"

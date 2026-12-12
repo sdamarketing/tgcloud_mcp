@@ -49,7 +49,7 @@ Chaque outil reçoit `project_dir`, un chemin absolu vers un projet tgcloud (`cr
 | Outil | CLI | Description |
 |---|---|---|
 | `run_handler` | `tgcloud run` | Exécute un handler ou un endpoint sans déployer. `args` et `ctx` sont du JSON5. `args` est le premier argument (la charge utile : un `Message` pour un handler, l'entrée pour un endpoint) ; `ctx` le second (`ctx.update` est l'Update brut pour un handler, avec `update_id` ; `initData` pour un endpoint) |
-| `migrate` | `tgcloud migrate` | `dry_run: true` (défaut) ne fait qu'un aperçu. Appliquer exige `dry_run: false` et `confirm: true`. `apply: "safe"` vaut `--safe` ; `apply: "yes"` (défaut à l'application) vaut `--yes`. `local: true` vaut `--local` |
+| `migrate` | `tgcloud migrate` | Le dry-run renvoie `preview_id`. L'application exige `dry_run: false`, cet ID et `confirm: true`; le plan répété doit correspondre. Défaut : `safe`. `apply: "yes"` exige aussi `allow_drops: true`. `local: true` vaut `--local` |
 
 ## Webhook {#webhook}
 
@@ -65,5 +65,5 @@ Ajouter ou retirer un handler peut désynchroniser le webhook. `push` ne garanti
 - **Bot silencieux** : `webhook_status` → `status` / `diff` → `push` → `webhook_sync`
 - **Logs déployés** : aucune commande ne les télécharge ; lisez la dernière erreur de livraison dans `webhook_status`, puis reproduisez avec `run_handler` (sa sortie `console.*` est locale, pas celle du bot déployé)
 - **Conflit de révision au push** : `fetch` → `diff` → `push` (ou `force` avec `confirm`)
-- **Schéma** : modifier `schema.js` → `push` → `migrate` (dry-run) → `migrate` avec `confirm`. Sans suppression, `apply: "safe"`
+- **Schéma** : modifier `schema.js` → `push` → `migrate` (dry-run) → examiner → `migrate` avec `preview_id` et `confirm`. Défaut `safe`; les suppressions exigent `apply: "yes"` et `allow_drops: true`
 - **Front de Mini App** : `deploy`, pas un simple `push`
