@@ -97,10 +97,9 @@ test('timeout kills the whole POSIX process group', { skip: process.platform ===
   const dir = await mkdtemp(path.join(tmpdir(), 'tgcloud-timeout-'));
   const marker = path.join(dir, 'survived');
   const runner = new TgcloudRunner(config({ timeoutMs: 50 }));
-  const grandchild = `setTimeout(()=>require("node:fs").writeFileSync(${JSON.stringify(marker)},"alive"),150)`;
-  const parent = `const{spawn}=require("node:child_process");spawn(process.execPath,["-e",${JSON.stringify(grandchild)}],{stdio:"ignore"});setTimeout(()=>{},10000)`;
+  const parent = 'const{spawn}=require("node:child_process");spawn(process.execPath,["-e","setTimeout(()=>require(\\\"node:fs\\\").writeFileSync(process.env.TGCLOUD_TEST_MARKER,\\\"alive\\\"),150)"],{stdio:"ignore"});setTimeout(()=>{},10000)';
   try {
-    await assert.rejects(runner.exec(node, ['-e', parent], { cwd }), /timed out/);
+    await assert.rejects(runner.exec(node, ['-e', parent], { cwd, env: { TGCLOUD_TEST_MARKER: marker } }), /timed out/);
     await delay(300);
     assert.equal(existsSync(marker), false);
   } finally {
