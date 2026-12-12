@@ -24,7 +24,7 @@ jobs:
       - name: Lint GitHub Actions
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.9
-          actionlint
+          "$(go env GOPATH)/bin/actionlint"
 
   dependency-review:
     if: github.event_name == 'pull_request'
