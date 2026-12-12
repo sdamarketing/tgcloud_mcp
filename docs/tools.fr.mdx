@@ -39,7 +39,7 @@ Chaque outil reçoit `project_dir`, un chemin absolu vers un projet tgcloud (`cr
 | `status` | `tgcloud status` | Écarts locaux par rapport à l'instantané (hors ligne), y compris les fichiers statiques et le webhook |
 | `diff` | `tgcloud diff` | Diff ligne à ligne (hors ligne) |
 | `push` | `tgcloud push` | Déploiement atomique. Ne construit pas le front et ne migre pas. `force: true` exige `confirm: true` |
-| `deploy` | `npm run build` + `tgcloud push` | Construit si `package.json` a un script build, puis push. `skip_build: true` ne fait que push |
+| `deploy` | `npm run build` + `tgcloud push` | Construit si `package.json` a un script build, puis push. Exige `confirm: true`. `skip_build: true` ne fait que push |
 | `pull` | `tgcloud pull` | Nuage → instantané et fichiers de travail. N'écrit pas le dossier de build de la Mini App |
 | `fetch` | `tgcloud fetch` | Nuage → instantané seulement |
 | `reset` | `tgcloud reset` | Abandonne les modifications locales des modules ; exige `confirm: true` |

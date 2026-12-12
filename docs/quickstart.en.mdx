@@ -33,7 +33,7 @@ Agent: run_handler { module: 'handlers/message', args: '{ chat: { id: 1 }, text:
 - [Security](security.en) — guardrails and tokens
 - [Cookbook](cookbook.en) — a bot with a database, buttons, and a Mini App
 
-After front-end edits, the agent should call `deploy` (build, then push).
+After front-end edits, the agent should get approval and call `deploy` with `confirm: true` (build, then push).
 A plain `push` uploads the build folder as it is and does not run the bundler.
 A schema change is `push`, then `migrate` (preview), then `migrate` with its
 `preview_id` and `confirm: true`. The default is `safe`; warning drops also need `allow_drops: true`.

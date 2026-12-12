@@ -40,7 +40,7 @@ Every tool takes `project_dir` — an absolute path to a tgcloud project
 | `status` | `tgcloud status` | Local changes vs snapshot (offline), including static diffs and webhook drift |
 | `diff` | `tgcloud diff` | Line-by-line diff (offline) |
 | `push` | `tgcloud push` | Atomic deploy. Does not build the front-end and does not migrate. `force: true` requires `confirm: true` |
-| `deploy` | `npm run build` + `tgcloud push` | Build when `package.json` has a build script, then push. `skip_build: true` pushes only |
+| `deploy` | `npm run build` + `tgcloud push` | Build when `package.json` has a build script, then push. Requires `confirm: true`. `skip_build: true` pushes only |
 | `pull` | `tgcloud pull` | Cloud → snapshot and working files. Does not write the Mini App build folder |
 | `fetch` | `tgcloud fetch` | Cloud → snapshot only |
 | `reset` | `tgcloud reset` | Discard local module edits; requires `confirm: true` |

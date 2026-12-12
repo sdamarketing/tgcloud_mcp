@@ -4,7 +4,7 @@
     "tgcloud": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "tgcloud-mcp@0.3.3"]
+      "args": ["-y", "tgcloud-mcp@0.4.0"]
     }
   }
 }

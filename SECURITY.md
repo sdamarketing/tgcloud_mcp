@@ -34,13 +34,14 @@ remote network listener in this package.
 
 ## Destructive operations
 
-Explicit `confirm: true` is required for `reset`, `push --force`, applying
-`upgrade`, applying `migrate`, and `webhook sync --drop-pending`.
+Explicit `confirm: true` is required for `deploy`, `reset`, `push --force`,
+applying `upgrade`, applying `migrate`, and `webhook sync --drop-pending`.
 
 `confirm` is a guardrail for a cooperative agent, not independent proof of
 human consent. Enable tool approval in the MCP client for protection against
-prompt injection. A full `push` and `deploy` publish changes without `confirm`;
-a plain `pull` may overwrite working files according to CLI semantics.
+prompt injection. A full `push` publishes changes without `confirm`; `deploy`
+requires it because the build can execute project code. A plain `pull` may
+overwrite working files according to CLI semantics.
 
 Migration apply additionally requires a recent `preview_id`. The server repeats
 the dry-run and refuses a changed plan. The default apply mode is `safe`;

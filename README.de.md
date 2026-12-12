@@ -70,7 +70,7 @@ Details: [docs/installation.de.mdx](docs/installation.de.mdx).
 | `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Zusätzliche Env-Namen nur für CLI |
 | `TGCLOUD_LOG_METRICS` | — | `1` aktiviert sichere Metriken |
 
-Nach Frontend-Änderungen ruft der Assistent `deploy` auf. Ein bloßes `push` startet den Bundler nicht.
+Nach Frontend-Änderungen und Zustimmung ruft der Assistent `deploy` mit `confirm: true` auf. Ein bloßes `push` startet den Bundler nicht.
 
 Langes Kochbuch (Erzählung auf Russisch): [docs/cookbook-srl-bot.md](docs/cookbook-srl-bot.md). Skill: `npx skills add sdamarketing/tgcloud_mcp`.
 

@@ -39,7 +39,7 @@ Jedes Werkzeug nimmt `project_dir`, einen absoluten Pfad zu einem tgcloud-Projek
 | `status` | `tgcloud status` | Lokale Änderungen gegen den Snapshot (offline), inklusive Static-Diff und Webhook-Drift |
 | `diff` | `tgcloud diff` | Zeilendiff (offline) |
 | `push` | `tgcloud push` | Atomares Deploy. Baut das Frontend nicht und migriert nicht. `force: true` braucht `confirm: true` |
-| `deploy` | `npm run build` + `tgcloud push` | Baut, wenn `package.json` ein build-Skript hat, dann push. `skip_build: true` macht nur push |
+| `deploy` | `npm run build` + `tgcloud push` | Baut, wenn `package.json` ein build-Skript hat, dann push. Erfordert `confirm: true`. `skip_build: true` macht nur push |
 | `pull` | `tgcloud pull` | Cloud → Snapshot und Arbeitsdateien. Schreibt den Mini-App-Build nicht |
 | `fetch` | `tgcloud fetch` | Cloud → nur der Snapshot |
 | `reset` | `tgcloud reset` | Lokale Moduländerungen verwerfen; braucht `confirm: true` |

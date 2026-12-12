@@ -21,6 +21,7 @@ npm 脚手架。默认直接运行项目本地的 `@tgcloud/cli`；回退为
 
 ## 破坏性操作需要 `confirm: true`
 
+- `deploy` — 构建并发布，包括执行项目构建脚本
 - `reset` — 将模块工作文件恢复到云端快照
 - `force: true` 的 `push` — 覆盖云端状态
 - `dry_run: false` 的 `upgrade` — 将旧布局移入 `tgcloud/`
@@ -28,7 +29,7 @@ npm 脚手架。默认直接运行项目本地的 `@tgcloud/cli`；回退为
 - `drop_pending: true` 的 `webhook_sync` — 丢弃待处理更新
 
 `confirm` 由代理提供，并不是独立的人工同意证明。为防范提示词注入，请在
-MCP 客户端启用工具审批。普通 `push` 和 `deploy` 不要求 `confirm`，但不会迁移数据库。
+MCP 客户端启用工具审批。普通 `push` 不要求 `confirm`；`deploy` 因会执行项目代码而要求确认。两者都不会迁移数据库。
 
 迁移 dry-run 返回 `preview_id`。应用时会重复 dry-run 并拒绝已变化的计划。
 默认模式为 `safe`。`apply: "yes"` 可能删除数据，还必须提供

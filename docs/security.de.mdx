@@ -23,6 +23,7 @@ beenden die Prozessgruppe; Ausgabe und Parallelität sind begrenzt.
 
 ## Destruktive Aufrufe brauchen `confirm: true`
 
+- `deploy` — bauen und veröffentlichen, einschließlich Projekt-Build-Skripten
 - `reset` — lokale Moduldateien auf den Cloud-Snapshot zurücksetzen
 - `push` mit `force: true` — Cloud-Zustand überschreiben
 - `upgrade` mit `dry_run: false` — altes Layout nach `tgcloud/` verschieben
@@ -31,7 +32,7 @@ beenden die Prozessgruppe; Ausgabe und Parallelität sind begrenzt.
 
 `confirm` kommt vom Agenten und beweist keine unabhängige Zustimmung. Aktivieren
 Sie Tool-Bestätigungen im MCP-Client gegen Prompt Injection. Normales `push`
-und `deploy` veröffentlichen ohne `confirm`, führen aber keine Migration aus.
+veröffentlicht ohne `confirm`; `deploy` erfordert es wegen der Ausführung von Projektcode. Beide migrieren die Datenbank nicht.
 
 Der Migration-Dry-Run liefert `preview_id`. Das Anwenden wiederholt den Dry-Run
 und lehnt einen geänderten Plan ab. Standard ist `safe`. `apply: "yes"` löscht

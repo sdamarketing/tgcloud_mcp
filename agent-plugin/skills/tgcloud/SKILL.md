@@ -26,8 +26,8 @@ Every operation goes through the `tgcloud` MCP tools.
   when accepting a token through the MCP conversation is acceptable; clients may
   log tool arguments. Never print, commit or log the token. It goes only to the
   platform CLI through stdin or the CLI-only environment.
-- Destructive calls (`reset`, `push` with `force`, applying `upgrade`, applying
-  `migrate`, `webhook_sync` with `drop_pending`) require `confirm: true` after
+- Destructive calls (`deploy`, `reset`, `push` with `force`, applying `upgrade`,
+  applying `migrate`, `webhook_sync` with `drop_pending`) require `confirm: true` after
   you have shown the user the preview and they have agreed. This is a cooperative
   guardrail; use MCP client approval against prompt injection. Run `deploy` only
   for trusted projects because its build script executes local code.
@@ -54,8 +54,8 @@ Every operation goes through the `tgcloud` MCP tools.
 - Database: no foreign keys. Drops only through `.deprecated('reason')`.
   Deleting a declaration drops nothing. A column type change is manual.
   `push` does not touch the database.
-- `push` does not run the front-end bundler. After front-end edits, call
-  `deploy` (npm run build, then push). A plain `push` publishes the build
+- `push` does not run the front-end bundler. After front-end edits, get approval
+  and call `deploy` with `confirm: true` (npm run build, then push). A plain `push` publishes the build
   folder as it sits on disk. Do not set `X-Frame-Options` or a strict
   `frame-ancestors`. Use `immutable` only for content-hashed files.
 - Adding or removing a handler can leave the webhook out of sync. `status`
@@ -114,7 +114,7 @@ run_handler {
   ctx: "{ initData: { user: { id: 1, first_name: \"Ann\" } } }"
 }
 # after front-end edits:
-deploy { project_dir }          # npm run build, then push. Do not plain-push a stale dist.
+deploy { project_dir, confirm: true }  # after user approval: npm run build, then push. Do not plain-push a stale dist.
 ```
 
 Set the Mini App URL in @BotFather to the `https://app<app_id>.tgcloud.ai/` address that `push` prints.

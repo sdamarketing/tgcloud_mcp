@@ -39,7 +39,7 @@ description: أدوات tgcloud-mcp الست عشرة
 | `status` | `tgcloud status` | التغييرات المحلية مقابل اللقطة (دون شبكة)، بما فيها الملفات الثابتة وانحراف webhook |
 | `diff` | `tgcloud diff` | فرق سطرًا بسطر (دون شبكة) |
 | `push` | `tgcloud push` | نشر ذرّي. لا يبني الواجهة ولا يرحّل القاعدة. `force: true` يتطلب `confirm: true` |
-| `deploy` | `npm run build` + `tgcloud push` | يبني إن وُجد سكربت build ثم push. `skip_build: true` ينشر فقط |
+| `deploy` | `npm run build` + `tgcloud push` | يبني إن وُجد سكربت build ثم push. يتطلب `confirm: true`. `skip_build: true` ينشر فقط |
 | `pull` | `tgcloud pull` | السحابة ← اللقطة وملفات العمل. لا يكتب مجلد بناء Mini App |
 | `fetch` | `tgcloud fetch` | السحابة ← اللقطة فقط |
 | `reset` | `tgcloud reset` | إلغاء تعديلات الوحدات المحلية؛ يتطلب `confirm: true` |

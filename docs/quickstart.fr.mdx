@@ -33,7 +33,7 @@ Assistant : run_handler { module: 'handlers/message', args: '{ chat: { id: 1 }, 
 - [Sécurité](security.fr) — gardes et jetons
 - [Recette](cookbook.fr) — un bot avec base, boutons et Mini App
 
-Après une modification du front, l'assistant doit appeler `deploy` (build, puis push).
+Après une modification du front, l'assistant doit obtenir une approbation et appeler `deploy` avec `confirm: true` (build, puis push).
 Un simple `push` envoie le dossier de build tel qu'il est sur le disque et ne lance pas le bundler.
 Un changement de schéma : `push`, puis `migrate` (aperçu), puis `migrate` avec son `preview_id` et `confirm: true`.
 Le défaut est `safe` ; les suppressions exigent aussi `allow_drops: true`.

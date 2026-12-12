@@ -136,7 +136,7 @@ Details: **[docs/SETUP.md](docs/SETUP.md)**.
 > **You:** test it
 > **Agent:** `run_handler` with `{ chat: { id: 1 }, text: "hi" }` and shows the output and logs.
 
-After front-end edits the agent calls `deploy` (build, then push). A plain
+After front-end edits and user approval, the agent calls `deploy` with `confirm: true` (build, then push). A plain
 `push` uploads the build folder as it is and does not run the bundler.
 
 ## Cookbook

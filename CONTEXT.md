@@ -36,7 +36,7 @@
   для `tgcloud login` (интерактив; неинтерактивно: `TGCLOUD_ASSUME_TTY=1` + stdin)
   или env `TGCLOUD_TOKEN` (CI).
 - **confirm: true** — обязательный параметр деструктивных инструментов
-  (`reset`, `push --force`, `migrate`-apply, `webhook sync --drop-pending`).
+  (`deploy`, `reset`, `push --force`, `migrate`-apply, `webhook sync --drop-pending`).
   Это guardrail для агента, а не независимое подтверждение человеком.
 - **preview_id** — идентификатор dry-run миграции; apply повторяет план и отклоняет
   расхождение. По умолчанию `safe`; `--yes` требует ещё `allow_drops: true`.
@@ -58,6 +58,6 @@
   Канон на английском; та же копия в `agent-plugin/skills/tgcloud/SKILL.md`.
   Отвечает пользователю на его языке.
 - **Agent Plugin** — `agent-plugin/` по спецификации agent-plugins.org 1.0.0:
-  `plugin.json` + `mcp.json` (stdio `npx -y tgcloud-mcp@0.3.3`) + скилл.
+  `plugin.json` + `mcp.json` (stdio `npx -y tgcloud-mcp@0.4.0`) + скилл.
   Без хуков: деплой и миграции остаются явными вызовами инструментов.
 - **Ресурсы** — `tgcloud://docs/*`: справка платформы прямо в MCP, на английском.

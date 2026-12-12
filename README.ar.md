@@ -69,7 +69,7 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 | `TGCLOUD_CLI_ENV_ALLOWLIST` | — | متغيرات إضافية لـ CLI فقط |
 | `TGCLOUD_LOG_METRICS` | — | `1` يفعّل مقاييس آمنة |
 
-بعد تعديل الواجهة الأمامية يستدعي المساعد `deploy`. ‏`push` وحده لا يشغّل المُجمّع.
+بعد تعديل الواجهة الأمامية والحصول على الموافقة يستدعي المساعد `deploy` مع `confirm: true`. ‏`push` وحده لا يشغّل المُجمّع.
 
 الدليل الطويل (سرده بالروسية): [docs/cookbook-srl-bot.md](docs/cookbook-srl-bot.md). المهارة: `npx skills add sdamarketing/tgcloud_mcp`.
 

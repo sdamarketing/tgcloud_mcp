@@ -39,7 +39,7 @@ description: tgcloud-mcp 的全部 16 个工具
 | `status` | `tgcloud status` | 本地相对快照的变化（离线），含静态文件差异和 webhook 是否同步 |
 | `diff` | `tgcloud diff` | 逐行 diff（离线） |
 | `push` | `tgcloud push` | 原子部署。不构建前端，不迁移数据库。`force: true` 需要 `confirm: true` |
-| `deploy` | `npm run build` + `tgcloud push` | 若 `package.json` 有 build 脚本则先构建再 push。`skip_build: true` 只 push |
+| `deploy` | `npm run build` + `tgcloud push` | 若 `package.json` 有 build 脚本则先构建再 push。需要 `confirm: true`。`skip_build: true` 只 push |
 | `pull` | `tgcloud pull` | 云端 → 快照和工作文件。不写入 Mini App 构建目录 |
 | `fetch` | `tgcloud fetch` | 云端 → 只更新快照 |
 | `reset` | `tgcloud reset` | 丢弃本地模块修改；需要 `confirm: true` |

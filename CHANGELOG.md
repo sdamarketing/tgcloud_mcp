@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0] — 2026-12-12
 
+- Несовместимые изменения: `deploy` требует `confirm: true`; применение миграции требует `preview_id`; отсутствующий локальный CLI больше не скачивается автоматически
 - Безопасность: закрыты option injection в `push.files` и traversal в `add_module`; ограничены входные данные и вывод процессов; Zod обновлён до 4.6.7
 - Процессы: ограниченное окружение без `TGCLOUD_TOKEN` у npm, лимит параллелизма, per-project locks, отмена и завершение группы процессов по таймауту, обработка `EPIPE`
 - Надёжность: ненулевой exit CLI становится MCP-ошибкой; `diff` больше не выдаёт сбой за `(no changes)`; повреждённый `package.json` останавливает deploy
@@ -9,6 +10,7 @@
 - Производительность: прямой запуск локального `@tgcloud/cli`, fallback `npx --no-install`, кэш документов и бинарного пути CLI
 - Поставка: `npm ci --ignore-scripts`, безопасный self-update с откатом, атомарная запись MCP-конфигов, версии Agent Plugin и примеров синхронизированы с пакетом
 - CI: полный набор unit/adversarial/E2E-тестов, audit, CodeQL, ShellCheck, actionlint, dependency review; Actions закреплены по SHA, mcp-publisher — по SHA-256
+- Зависимости: TypeScript 7.0.2, MCP SDK 2.5.0, @types/node 26.6.11; обновлены checkout, dependency-review и build-push Actions
 
 ## [0.3.3] — 2026-10-15
 

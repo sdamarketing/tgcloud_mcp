@@ -72,19 +72,19 @@ npx skills add sdamarketing/tgcloud_mcp
 **opencode** (`~/.config/opencode/opencode.json`):
 
 ```json
-{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp@0.3.3"], "enabled": true } } }
+{ "mcp": { "tgcloud": { "type": "local", "command": ["npx", "-y", "tgcloud-mcp@0.4.0"], "enabled": true } } }
 ```
 
 **Claude Code / Cursor:**
 
 ```json
-{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
+{ "mcpServers": { "tgcloud": { "command": "npx", "args": ["-y", "tgcloud-mcp@0.4.0"] } } }
 ```
 
 **VS Code** (`mcp.json`):
 
 ```json
-{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp@0.3.3"] } } }
+{ "servers": { "tgcloud": { "type": "stdio", "command": "npx", "args": ["-y", "tgcloud-mcp@0.4.0"] } } }
 ```
 
 Перезапустите клиента. Должны появиться 16 инструментов и ресурсы `tgcloud://docs/*`.

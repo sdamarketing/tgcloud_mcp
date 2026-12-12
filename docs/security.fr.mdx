@@ -23,6 +23,7 @@ timeouts tuent le groupe de processus ; sortie et parallélisme sont limités.
 
 ## Les opérations destructives exigent `confirm: true`
 
+- `deploy` — construire et publier, y compris exécuter les scripts de build du projet
 - `reset` — restaurer les modules depuis le snapshot cloud
 - `push` avec `force: true` — écraser l'état cloud
 - `upgrade` avec `dry_run: false` — déplacer l'ancien layout dans `tgcloud/`
@@ -31,7 +32,7 @@ timeouts tuent le groupe de processus ; sortie et parallélisme sont limités.
 
 `confirm` vient de l'agent et ne prouve pas un consentement humain indépendant.
 Activez l'approbation des outils dans le client MCP contre l'injection de prompt.
-Un `push` normal et `deploy` publient sans `confirm`, sans migrer la base.
+Un `push` normal publie sans `confirm` ; `deploy` l'exige car le build peut exécuter du code du projet. Aucun ne migre la base.
 
 Le dry-run de migration renvoie `preview_id`. L'application le répète et refuse
 un plan modifié. Le mode par défaut est `safe`. `apply: "yes"` peut supprimer

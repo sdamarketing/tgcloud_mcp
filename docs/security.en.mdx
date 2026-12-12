@@ -23,6 +23,7 @@ resolution. Timeouts kill the process group; output and concurrency are bounded.
 
 ## Destructive operations require `confirm: true`
 
+- `deploy` — build and publish, including execution of project build scripts
 - `reset` — discard working module files back to the cloud snapshot
 - `push` with `force: true` — overwrite cloud state
 - `upgrade` with `dry_run: false` — move a pre-0.2.0 project into `tgcloud/`
@@ -31,8 +32,8 @@ resolution. Timeouts kill the process group; output and concurrency are bounded.
 
 `confirm` is supplied by the agent and is not independent proof of human
 consent. Enable tool approval in the MCP client to mitigate prompt injection.
-`deploy` and a normal `push` publish changes without `confirm`; neither migrates
-the database.
+A normal `push` publishes without `confirm`; `deploy` requires it because the
+build can execute project code. Neither migrates the database.
 
 Migration dry-run returns a `preview_id`. Applying requires that ID and repeats
 the dry-run; a changed plan is refused. The default mode is `safe`.

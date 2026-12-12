@@ -86,7 +86,7 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 | `TGCLOUD_CLI_ENV_ALLOWLIST` | — | Дополнительные env только для CLI |
 | `TGCLOUD_LOG_METRICS` | — | `1` включает безопасные метрики |
 
-После правок фронтенда агент вызывает `deploy`. Голый `push` бандлер не запускает.
+После правок фронтенда и согласия пользователя агент вызывает `deploy` с `confirm: true`. Голый `push` бандлер не запускает.
 
 Кукбук: [docs/cookbook-srl-bot.md](docs/cookbook-srl-bot.md). Скилл: `npx skills add sdamarketing/tgcloud_mcp`.
 

@@ -40,7 +40,7 @@ description: Все 16 инструментов tgcloud-mcp
 | `status` | `tgcloud status` | Локальные изменения vs снапшот (офлайн), включая статику и рассинхрон вебхука |
 | `diff` | `tgcloud diff` | Построчный diff (офлайн) |
 | `push` | `tgcloud push` | Атомарный деплой. Не собирает фронтенд и не мигрирует БД. `force: true` требует `confirm: true` |
-| `deploy` | `npm run build` + `tgcloud push` | Сборка, если в `package.json` есть script `build`, затем push. `skip_build: true` — только push |
+| `deploy` | `npm run build` + `tgcloud push` | Сборка, если в `package.json` есть script `build`, затем push. Требует `confirm: true`. `skip_build: true` — только push |
 | `pull` | `tgcloud pull` | Облако → снапшот и рабочие файлы. Папку сборки Mini App не пишет |
 | `fetch` | `tgcloud fetch` | Облако → только снапшот |
 | `reset` | `tgcloud reset` | Откатить локальные правки модулей; требует `confirm: true` |

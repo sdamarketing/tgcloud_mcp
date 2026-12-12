@@ -66,7 +66,7 @@ docker run -i --rm ghcr.io/sdamarketing/tgcloud-mcp
 | `TGCLOUD_CLI_ENV_ALLOWLIST` | — | 仅传给 CLI 的额外环境变量 |
 | `TGCLOUD_LOG_METRICS` | — | `1` 启用安全指标 |
 
-改完前端应调用 `deploy`。单独的 `push` 不会运行打包器。
+改完前端并获得批准后，应以 `confirm: true` 调用 `deploy`。单独的 `push` 不会运行打包器。
 
 长教程（叙述为俄文）：[docs/cookbook-srl-bot.md](docs/cookbook-srl-bot.md)。Skill：`npx skills add sdamarketing/tgcloud_mcp`。
 
