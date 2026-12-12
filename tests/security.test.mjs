@@ -11,6 +11,7 @@ import {
 
 test('maskSecrets hides CLI, Bot API and named tokens', () => {
   assert.equal(maskSecrets('app12345:abcdefghijklmnopqrstuvwxyz123456'), '***');
+  assert.equal(maskSecrets('prefix app12345:abc_-XYZ suffix'), 'prefix *** suffix');
   assert.equal(maskSecrets('123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'), '***');
   assert.equal(maskSecrets('token=supersecretvalue'), 'token=***');
   assert.equal(maskSecrets('prefix app12345:abcdef suffix'), 'prefix *** suffix');

@@ -137,14 +137,16 @@ export function registerSyncTools(server: McpServer, runner: TgcloudRunner) {
         'Runs `npm run build` when package.json has a build script, then `tgcloud push`. ' +
         'Build scripts are project code and must be trusted. They receive a restricted environment without TGCLOUD_TOKEN. ' +
         'Use this after front-end edits: a plain push uploads static.source as it sits on disk. ' +
-        'Does not migrate the database and never passes --force. skip_build=true pushes without building.',
+        'Does not migrate the database and never passes --force. skip_build=true pushes without building. ' +
+        'Every deploy requires confirm: true because it can execute project build scripts.',
       inputSchema: z.object({
         project_dir: projectDirSchema,
         skip_build: z.boolean().optional().describe('true — skip npm run build and only push'),
+        confirm,
       }),
     },
     async (args, { mcpReq: { signal } }) =>
-      runTool(async () => {
+      dangerTool(args, async () => {
         const cwd = await runner.resolveProjectDir(args.project_dir, { requireProject: true });
         return runner.withProjectLock(cwd, async () => {
           const sections: string[] = [];

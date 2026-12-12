@@ -1,7 +1,7 @@
 /** Маскирует секреты (токены ботов и т.п.) в тексте, который уходит агенту. */
 export function maskSecrets(text: string): string {
   return text
-    .replace(/\bapp\d+:[A-Za-z0-9_-]+\b/gi, '***')
+    .replace(/app\d+:[A-Za-z0-9_-]+/gi, '***')
     .replace(/\b\d{6,12}:[A-Za-z0-9_-]{30,}\b/g, '***')
     .replace(/((?:token|secret|password|authorization)["'\s:=]+)[^\s"',]{12,}/gi, '$1***');
 }
