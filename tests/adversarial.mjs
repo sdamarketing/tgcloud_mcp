@@ -102,6 +102,10 @@ try {
   check('force still requires confirmation', rejected(unconfirmed));
   check('unconfirmed force never reaches CLI', !(await loggedCalls()).some((args) => args.includes('--force')));
 
+  const unconfirmedDeploy = await call('deploy', { project_dir: project });
+  check('deploy requires confirmation', rejected(unconfirmedDeploy));
+  check('unconfirmed deploy never reaches CLI', !(await loggedCalls()).some((args) => args[0] === 'push'));
+
   const traversal = await call('add_module', { project_dir: project, target: 'lib/../../outside' });
   check('module traversal is rejected', rejected(traversal));
   check('traversal never reaches CLI', !(await loggedCalls()).some((args) => args.join(' ').includes('..')));

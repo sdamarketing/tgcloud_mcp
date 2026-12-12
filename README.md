@@ -57,7 +57,7 @@ English, Russian, Chinese, Arabic, German, and French.
 
 ## Security
 
-- **Destructive calls need confirmation.** `reset`, `push --force`, applying
+- **Destructive calls need confirmation.** `deploy`, `reset`, `push --force`, applying
   `upgrade`, migrations, and `webhook sync --drop-pending` require `confirm: true`.
   Migration apply also needs an unchanged `preview_id`; drops need `allow_drops: true`.
 - **Restricted execution.** Build scripts run only for trusted projects. npm gets
