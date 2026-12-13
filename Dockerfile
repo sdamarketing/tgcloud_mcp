@@ -4,7 +4,7 @@
 #           (для реальных деплоев добавьте -e TGCLOUD_TOKEN=app... и смонтируйте проекты)
 
 # ---------- build ----------
-FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS build
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-fund --no-audit
@@ -13,7 +13,7 @@ COPY src ./src
 RUN npm run build
 
 # ---------- runtime ----------
-FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 ENV NODE_ENV=production
 WORKDIR /app
 
